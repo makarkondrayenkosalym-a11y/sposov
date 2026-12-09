@@ -49,6 +49,7 @@ public final class PowerEvents {
             player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
                 if (data.timerTicks() == 0) data.resetTimer();
                 ModNetwork.sync(player, data.serializeNBT());
+                PowerRuntime.resendPending(player);
             });
         }
     }
@@ -59,6 +60,7 @@ public final class PowerEvents {
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
             data.tick();
             PowerEngine.tick(player, data);
+            if (data.worldTicks() % 20 == 0) ModNetwork.sync(player, data.serializeNBT());
             if (data.timerTicks() == 0 && !PowerRuntime.hasPending(player)) PowerRuntime.openChoice(player);
         });
     }
