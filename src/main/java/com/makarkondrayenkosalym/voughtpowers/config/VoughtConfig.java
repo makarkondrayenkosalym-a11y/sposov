@@ -25,8 +25,8 @@ public final class VoughtConfig {
                 .comment("Chance for a special event to offer three cards instead of two.")
                 .defineInRange("threeChoiceChance", 0.08D, 0.0D, 1.0D);
         MAX_SELECTIONS = BUILDER
-                .comment("Maximum number of retained selection cards.")
-                .defineInRange("maxSelections", 15, 1, 15);
+                .comment("Maximum number of retained power selections. Set to 0 for no limit; change with /powers limit.")
+                .defineInRange("maxSelections", 15, 0, 500);
         BUILDER.pop();
 
         BUILDER.push("abilities");
