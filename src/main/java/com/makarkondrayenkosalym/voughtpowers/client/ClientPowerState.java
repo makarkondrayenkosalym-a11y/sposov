@@ -40,6 +40,18 @@ public final class ClientPowerState {
                 ? synced.getInt("MaxSelections") : 15;
     }
 
+    public static synchronized int maxSelections() {
+        return synced.contains("MaxSelections", Tag.TAG_INT) ? synced.getInt("MaxSelections") : 15;
+    }
+
+    public static synchronized boolean debuffsEnabled() {
+        return !synced.contains("DebuffsEnabled", Tag.TAG_BYTE) || synced.getBoolean("DebuffsEnabled");
+    }
+
+    public static boolean isActiveAbility(String abilityId) {
+        return ACTIVE_IDS.contains(abilityId);
+    }
+
     public static synchronized int timerTicks() {
         return synced.getInt("TimerTicks");
     }
