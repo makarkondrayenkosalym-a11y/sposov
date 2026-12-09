@@ -71,7 +71,7 @@ public final class PowerChoiceScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (selectionSubmitted && !ClientPowerState.hasPendingOffers()) {
+        if (!ClientPowerState.hasPendingOffers()) {
             minecraft.setScreen(null);
             return;
         }
@@ -91,8 +91,12 @@ public final class PowerChoiceScreen extends Screen {
         String brandHeader = width < 360 ? "VOUGHT  /  COMPOUND V" : "VOUGHT INTERNATIONAL  /  COMPOUND V";
         graphics.drawCenteredString(font, Component.literal(brandHeader),
                 width / 2, panelTop - 25, 0xFFB8E9F4);
-        graphics.drawCenteredString(font, Component.literal(selectionSubmitted
-                        ? "ПОДТВЕРЖДЕНИЕ СЫВОРОТКИ" : "ВЫБЕРИ СВОЮ СЫВОРОТКУ"),
+        int secondsLeft = Math.max(0, (ClientPowerState.choiceTimerTicks() + 19) / 20);
+        String choiceStatus = selectionSubmitted
+                ? "ПОДТВЕРЖДЕНИЕ СЫВОРОТКИ"
+                : "ВЫБЕРИ СЫВОРОТКУ  ·  " + secondsLeft + " СЕК";
+        choiceStatus = font.plainSubstrByWidth(choiceStatus, Math.max(60, panelWidth - 12));
+        graphics.drawCenteredString(font, Component.literal(choiceStatus),
                 width / 2, panelTop - 11, selectionSubmitted ? 0xFFFFC46B : 0xFFFFFFFF);
 
         long elapsed = Math.max(0L, System.currentTimeMillis() - openedAt);
