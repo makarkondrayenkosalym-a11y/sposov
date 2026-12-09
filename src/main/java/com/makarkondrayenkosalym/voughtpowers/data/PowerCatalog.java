@@ -157,6 +157,7 @@ public final class PowerCatalog {
         int count = random.nextDouble() < VoughtConfig.THREE_CHOICE_CHANCE.get() ? 3 : 2;
         List<PowerOffer> result = new ArrayList<>();
         Set<String> used = new HashSet<>();
+        Set<String> usedAbilities = new HashSet<>();
         boolean kitAllowed = data.choicesMade() >= 2 && random.nextDouble() < VoughtConfig.KIT_CHANCE.get();
 
         for (int i = 0; i < count; i++) {
@@ -164,7 +165,8 @@ public final class PowerCatalog {
             if (kitAllowed && result.stream().noneMatch(PowerOffer::bundle)) {
                 List<PowerOffer> availableKits = KITS.stream()
                         .filter(o -> !data.hasSelection(o.id()) && !used.contains(o.id())
-                                && o.effects().stream().noneMatch(effect -> data.hasAbility(effect.abilityId()))).toList();
+                                && o.effects().stream().noneMatch(effect -> data.hasAbility(effect.abilityId())
+                                        || usedAbilities.contains(effect.abilityId()))).toList();
                 if (!availableKits.isEmpty()) {
                     chosen = availableKits.get(random.nextInt(availableKits.size()));
                     kitAllowed = false;
@@ -172,11 +174,17 @@ public final class PowerCatalog {
             }
             if (chosen == null) {
                 List<PowerOffer> available = INDIVIDUALS.stream()
-                        .filter(o -> !data.hasAbility(o.id()) && !used.contains(o.id())).toList();
+                        .filter(o -> !data.hasAbility(o.id()) && !used.contains(o.id())
+                                && !usedAbilities.contains(o.id())).toList();
+                if (available.isEmpty()) {
+                    available = INDIVIDUALS.stream()
+                            .filter(o -> !used.contains(o.id()) && !usedAbilities.contains(o.id())).toList();
+                }
                 if (available.isEmpty()) available = INDIVIDUALS;
                 chosen = pickWeighted(available, random);
             }
             used.add(chosen.id());
+            chosen.effects().forEach(effect -> usedAbilities.add(effect.abilityId()));
             result.add(chosen);
         }
         return result;
