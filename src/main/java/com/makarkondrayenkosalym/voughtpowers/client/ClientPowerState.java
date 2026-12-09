@@ -13,7 +13,9 @@ import net.minecraft.nbt.Tag;
 public final class ClientPowerState {
     private static CompoundTag synced = new CompoundTag();
     private static final Set<String> ACTIVE_IDS = Set.of("laser_eyes", "dash", "shockwave", "teleport",
-            "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot");
+            "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot",
+            "telekinesis", "gravity_well", "thunder_strike", "phase_shift", "poison_cloud", "earth_spikes",
+            "sonic_boom", "magnetic_pulse", "shadow_step", "blood_surge", "berserker", "storm_call");
 
     private ClientPowerState() {}
 
