@@ -1,0 +1,132 @@
+package com.makarkondrayenkosalym.voughtpowers.event;
+
+import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
+import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
+import com.makarkondrayenkosalym.voughtpowers.data.PowerDataProvider;
+import com.makarkondrayenkosalym.voughtpowers.data.PowerRuntime;
+import com.makarkondrayenkosalym.voughtpowers.engine.PowerEngine;
+import com.makarkondrayenkosalym.voughtpowers.network.ModNetwork;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+public final class PowerEvents {
+    @SubscribeEvent
+    public void attachPlayerData(AttachCapabilitiesEvent<Entity> event) {
+        if (event.getObject() instanceof Player) {
+            PowerDataProvider provider = new PowerDataProvider();
+            event.addCapability(PowerDataProvider.KEY, provider);
+            event.addListener(provider::invalidate);
+        }
+    }
+
+    @SubscribeEvent
+    public void clonePlayer(PlayerEvent.Clone event) {
+        event.getOriginal().reviveCaps();
+        event.getOriginal().getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(oldData ->
+                event.getEntity().getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(newData ->
+                        newData.deserializeNBT(oldData.serializeNBT())));
+        event.getOriginal().invalidateCaps();
+    }
+
+    @SubscribeEvent
+    public void playerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+                if (data.timerTicks() == 0) data.resetTimer();
+                ModNetwork.sync(player, data.serializeNBT());
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public void playerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            data.tick();
+            PowerEngine.tick(player, data);
+            if (data.timerTicks() == 0 && !PowerRuntime.hasPending(player)) PowerRuntime.openChoice(player);
+        });
+    }
+
+    @SubscribeEvent
+    public void blockInteraction(PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide) return;
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            var block = event.getLevel().getBlockState(event.getPos()).getBlock();
+            if (block instanceof CraftingTableBlock && data.hasDrawback("no_crafting")) {
+                event.setCanceled(true);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: ты больше не можешь пользоваться верстаком."), true);
+            }
+            if (block instanceof DoorBlock && data.hasDrawback("door_lock")) {
+                event.setCanceled(true);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: ты не можешь открывать двери."), true);
+            }
+        });
+    }
+
+    @SubscribeEvent
+    public void entityInteraction(PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (!(event.getTarget() instanceof Villager)) return;
+        event.getEntity().getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (data.hasDrawback("no_trade")) {
+                event.setCanceled(true);
+                event.getEntity().displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: жители отказываются с тобой торговать."), true);
+            }
+        });
+    }
+
+    @SubscribeEvent
+    public void itemInteraction(PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity().level().isClientSide) return;
+        event.getEntity().getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            var item = event.getItemStack().getItem();
+            if (item instanceof ShieldItem && data.hasDrawback("no_shield")) event.setCanceled(true);
+            if ((item instanceof BowItem || item instanceof CrossbowItem) && data.hasDrawback("no_bows")) event.setCanceled(true);
+        });
+    }
+
+    @SubscribeEvent
+    public void damageTaken(LivingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (event.getSource().isFall() && (data.hasDrawback("fall_vulnerability") || data.hasDrawback("fragile_bones")))
+                event.setAmount(event.getAmount() * 2.0F);
+            if (data.hasDrawback("fragile_body"))
+                event.setAmount(event.getAmount() * 1.35F);
+        });
+    }
+
+    @SubscribeEvent
+    public void breakSpeed(PlayerEvent.BreakSpeed event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide) return;
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (data.hasDrawback("slow_mining")) event.setNewSpeed(event.getNewSpeed() * 0.45F);
+        });
+    }
+
+    @SubscribeEvent
+    public void sleep(PlayerSleepInBedEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide) return;
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (data.hasDrawback("no_beds")) event.setResult(Player.BedSleepingProblem.OTHER_PROBLEM);
+        });
+    }
+}
