@@ -251,7 +251,7 @@ public final class PowerEngine {
             }
             case "web_shot" -> {
                 emitLine(player, ParticleTypes.CLOUD, 16.0D, 18);
-                playPowerSound(player, SoundEvents.SPIDER_SPIT, 0.7F, 1.2F);
+                playPowerSound(player, SoundEvents.SHULKER_SHOOT, 0.7F, 1.2F);
                 coneAttack(player, 16.0D, 1.0F, false, false);
                 slowNearby(player, 4.0D);
                 cooldown = 100;
