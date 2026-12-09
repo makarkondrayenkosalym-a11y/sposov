@@ -30,7 +30,21 @@ public final class PowerCatalog {
             one("haste", "Ускоренная добыча", "Быстрее добывай блоки.", PowerRarity.COMMON, "slow_mining"),
             one("resistance", "Повышенная стойкость", "Постоянно получай меньше урона.", PowerRarity.EPIC, "chronic_hunger"),
             one("slow_fall", "Мягкое падение", "Замедленное падение и снижение риска разбиться.", PowerRarity.COMMON, "short_sight"),
-            one("web_shot", "Паутинный выстрел", "Замедли цель плотной энергетической паутиной.", PowerRarity.RARE, "no_bows")
+            one("web_shot", "Паутинный выстрел", "Замедли цель плотной энергетической паутиной.", PowerRarity.RARE, "no_bows"),
+            one("telekinesis", "Телекинез", "Отбрось существ перед собой силой мысли.", PowerRarity.EPIC, "no_container"),
+            one("gravity_well", "Гравитационная яма", "Стяни ближайших существ к точке перед собой.", PowerRarity.EPIC, "vertigo"),
+            one("thunder_strike", "Громовой удар", "Обрушь молнию на место, куда смотришь.", PowerRarity.RARE, "electrical_sensitivity"),
+            one("phase_shift", "Фазовый сдвиг", "На короткое время стань почти неуязвимым и невидимым.", PowerRarity.EPIC, "fragile_body"),
+            one("poison_cloud", "Ядовитое облако", "Окружи себя облаком яда.", PowerRarity.RARE, "weak_lungs"),
+            one("earth_spikes", "Каменные шипы", "Подними шипы земли вокруг себя и рани врагов.", PowerRarity.RARE, "slow_mining"),
+            one("sonic_boom", "Звуковой взрыв", "Выпусти направленную волну, отбрасывающую противников.", PowerRarity.RARE, "migraine"),
+            one("magnetic_pulse", "Магнитный импульс", "Притяни ближайших существ и сбей их с ног.", PowerRarity.EPIC, "armor_weight"),
+            one("shadow_step", "Теневой шаг", "Мгновенно сместись вперёд коротким рывком.", PowerRarity.RARE, "short_sight"),
+            one("blood_surge", "Кровавый прилив", "Восстанови здоровье за счёт жизненной энергии вокруг.", PowerRarity.EPIC, "fragile_body"),
+            one("berserker", "Режим берсерка", "Временно получай огромную силу и скорость.", PowerRarity.EPIC, "no_trade"),
+            one("glacier_armor", "Ледяная броня", "Пассивно снижай входящий урон и замедляй нападающих.", PowerRarity.RARE, "fire_vulnerability"),
+            one("predator_sense", "Чутьё хищника", "Пассивно ощущай опасность и лучше видь в темноте.", PowerRarity.RARE, "blindness_spasms"),
+            one("storm_call", "Призыв бури", "Вызывай молнии вокруг себя.", PowerRarity.EPIC, "water_weakness")
     );
 
     private static final List<PowerOffer> KITS = List.of(
