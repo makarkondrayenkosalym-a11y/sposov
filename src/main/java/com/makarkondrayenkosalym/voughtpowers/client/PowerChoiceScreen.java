@@ -78,7 +78,9 @@ public final class PowerChoiceScreen extends Screen {
             }
 
             graphics.fill(x + 8, y + 116, x + cardWidth - 8, y + 117, 0xFF435463);
-            graphics.drawString(font, Component.literal(offer.bundle() ? "СОСТАВ / ПОБОЧНЫЕ ЭФФЕКТЫ" : "СПОСОБНОСТЬ / НЕДОСТАТОК"), x + 9, y + 120, 0xFF9FC7D4, false);
+            String effectHeader = offer.bundle() ? "СИЛЫ / ДЕБАФЫ" : "СИЛА / ДЕБАФ";
+            graphics.drawString(font, Component.literal(font.plainSubstrByWidth(effectHeader, cardWidth - 18)),
+                    x + 9, y + 120, 0xFF9FC7D4, false);
             int effectY = y + 133;
             for (PowerEffect effect : offer.effects()) {
                 String line = PowerText.shortAbility(effect.abilityId()) + "  •  − " + PowerText.shortDrawback(effect.drawbackId());
