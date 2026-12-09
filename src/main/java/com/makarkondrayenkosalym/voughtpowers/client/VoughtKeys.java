@@ -11,6 +11,10 @@ public final class VoughtKeys {
             "key.voughtpowers.next_power", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.voughtpowers");
     public static final KeyMapping ACTIVATE = new KeyMapping(
             "key.voughtpowers.activate", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.voughtpowers");
+    public static final KeyMapping ACTIVATE_SLOT_ONE = new KeyMapping(
+            "key.voughtpowers.activate_slot_one", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.voughtpowers");
+    public static final KeyMapping ACTIVATE_SLOT_TWO = new KeyMapping(
+            "key.voughtpowers.activate_slot_two", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.voughtpowers");
 
     private VoughtKeys() {}
 }
