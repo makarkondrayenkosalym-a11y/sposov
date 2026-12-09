@@ -8,6 +8,7 @@ import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerRuntime;
 import com.makarkondrayenkosalym.voughtpowers.engine.PowerEngine;
+import com.makarkondrayenkosalym.voughtpowers.network.ModNetwork;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ public final class PowerCommands {
                 .then(intervalCommand("interval"))
                 .then(intervalCommand("timer"))
                 .then(hasteIntervalCommand())
+                .then(debuffsCommand())
                 .then(Commands.literal("open")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> {
@@ -56,9 +58,39 @@ public final class PowerCommands {
                             "§b/powers open §7— открыть выбор; §b/powers list §7— профиль; §b/powers clear §7— сбросить; "
                                     + "§b/powers interval §7или §b/powers timer §7— показать интервал; "
                                     + "§b/powers interval <10-3600> §7— изменить интервал выбора в секундах (OP); "
-                                    + "§b/powers hasteinterval <5-200> §7— частота обновления Спешки в тиках (OP)."), false);
+                                    + "§b/powers hasteinterval <5-200> §7— частота обновления Спешки в тиках (OP); "
+                                    + "§b/powers debuffs <on|off|toggle> §7— включить или отключить дебаффы (OP)."), false);
                     return 1;
                 })));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> debuffsCommand() {
+        return Commands.literal("debuffs")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> {
+                    boolean enabled = VoughtConfig.DEBUFFS_ENABLED.get();
+                    context.getSource().sendSuccess(() -> Component.literal(
+                            "§b[VOUGHT] Дебаффы сейчас: " + (enabled ? "§cВКЛЮЧЕНЫ" : "§aОТКЛЮЧЕНЫ")
+                                    + "§7. Используй /powers debuffs on|off|toggle."), false);
+                    return 1;
+                })
+                .then(Commands.literal("on").executes(context -> setDebuffs(context.getSource(), true)))
+                .then(Commands.literal("off").executes(context -> setDebuffs(context.getSource(), false)))
+                .then(Commands.literal("toggle").executes(context ->
+                        setDebuffs(context.getSource(), !VoughtConfig.DEBUFFS_ENABLED.get())));
+    }
+
+    private static int setDebuffs(CommandSourceStack source, boolean enabled) {
+        VoughtConfig.DEBUFFS_ENABLED.set(enabled);
+        VoughtConfig.DEBUFFS_ENABLED.save();
+        for (ServerPlayer player : source.getServer().getPlayerList().getPlayers()) {
+            player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data ->
+                    ModNetwork.sync(player, data.serializeNBT()));
+        }
+        source.sendSuccess(() -> Component.literal(
+                "§b[VOUGHT] Дебаффы " + (enabled ? "§aвключены" : "§cотключены")
+                        + "§7 для всех игроков. Настройка сохранена."), true);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> hasteIntervalCommand() {
