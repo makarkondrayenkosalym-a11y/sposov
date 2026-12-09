@@ -25,7 +25,14 @@ public final class PowerText {
             Map.entry("haste", "Ускоренная добыча"),
             Map.entry("resistance", "Повышенная стойкость"),
             Map.entry("slow_fall", "Мягкое падение"),
-            Map.entry("web_shot", "Паутинный выстрел")
+            Map.entry("web_shot", "Паутинный выстрел"),
+            Map.entry("telekinesis", "Телекинез"), Map.entry("gravity_well", "Гравитационная яма"),
+            Map.entry("thunder_strike", "Громовой удар"), Map.entry("phase_shift", "Фазовый сдвиг"),
+            Map.entry("poison_cloud", "Ядовитое облако"), Map.entry("earth_spikes", "Каменные шипы"),
+            Map.entry("sonic_boom", "Звуковой взрыв"), Map.entry("magnetic_pulse", "Магнитный импульс"),
+            Map.entry("shadow_step", "Теневой шаг"), Map.entry("blood_surge", "Кровавый прилив"),
+            Map.entry("berserker", "Режим берсерка"), Map.entry("glacier_armor", "Ледяная броня"),
+            Map.entry("predator_sense", "Чутьё хищника"), Map.entry("storm_call", "Призыв бури")
     );
 
     private static final Map<String, String> DRAWBACKS = Map.ofEntries(
@@ -48,7 +55,12 @@ public final class PowerText {
             Map.entry("migraine", "приступы мигрени"),
             Map.entry("short_sight", "периодическое затемнение"),
             Map.entry("no_bows", "нельзя использовать лук и арбалет"),
-            Map.entry("fragile_body", "получаемый урон увеличен на 35%")
+            Map.entry("fragile_body", "получаемый урон увеличен на 35%"),
+            Map.entry("no_container", "нельзя открывать сундуки и механизмы"),
+            Map.entry("vertigo", "приступы головокружения"),
+            Map.entry("electrical_sensitivity", "электрическая нестабильность в воде"),
+            Map.entry("armor_weight", "тяжёлая броня замедляет"),
+            Map.entry("fire_vulnerability", "получаемый урон от огня +75%")
     );
 
     private static final Map<String, String> SHORT_ABILITIES = Map.ofEntries(
@@ -62,7 +74,14 @@ public final class PowerText {
             Map.entry("sonic_scream", "Крик"), Map.entry("night_vision", "Ночное зрение"),
             Map.entry("water_breathing", "Дыхание"), Map.entry("jump_boost", "Прыжок"),
             Map.entry("haste", "Быстрая добыча"), Map.entry("resistance", "Стойкость"),
-            Map.entry("slow_fall", "Мягкое падение"), Map.entry("web_shot", "Паутина")
+            Map.entry("slow_fall", "Мягкое падение"), Map.entry("web_shot", "Паутина"),
+            Map.entry("telekinesis", "Телекинез"), Map.entry("gravity_well", "Гравитация"),
+            Map.entry("thunder_strike", "Гром"), Map.entry("phase_shift", "Фаза"),
+            Map.entry("poison_cloud", "Яд"), Map.entry("earth_spikes", "Шипы"),
+            Map.entry("sonic_boom", "Звуковой взрыв"), Map.entry("magnetic_pulse", "Магнит"),
+            Map.entry("shadow_step", "Теневой шаг"), Map.entry("blood_surge", "Кровавый прилив"),
+            Map.entry("berserker", "Берсерк"), Map.entry("storm_call", "Буря"),
+            Map.entry("glacier_armor", "Ледяная броня"), Map.entry("predator_sense", "Чутьё")
     );
 
     private static final Map<String, String> SHORT_DRAWBACKS = Map.ofEntries(
@@ -75,7 +94,10 @@ public final class PowerText {
             Map.entry("no_beds", "нет кровати"), Map.entry("teleport_sickness", "тошнота"),
             Map.entry("temperature_sensitivity", "дождь"), Map.entry("slow_mining", "копка"),
             Map.entry("migraine", "мигрень"), Map.entry("short_sight", "тьма"),
-            Map.entry("no_bows", "нет лука"), Map.entry("fragile_body", "урон +35%")
+            Map.entry("no_bows", "нет лука"), Map.entry("fragile_body", "урон +35%"),
+            Map.entry("no_container", "нет сундуков"), Map.entry("vertigo", "головокружение"),
+            Map.entry("electrical_sensitivity", "вода опасна"), Map.entry("armor_weight", "броня замедляет"),
+            Map.entry("fire_vulnerability", "огонь x1.75")
     );
 
     private PowerText() {}
