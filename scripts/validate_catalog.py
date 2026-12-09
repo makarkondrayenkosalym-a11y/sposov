@@ -92,10 +92,13 @@ for ability in sorted(all_abilities):
 # Persistence, choice cardinality and the 15-card rolling window are core invariants.
 if '"PendingOffers"' not in data or "pendingOffers()" not in runtime:
     errors.append("Pending serum drafts are not persisted and restored through player data.")
-if 'defineInRange("maxSelections", 15, 1, 15)' not in config:
-    errors.append("The server config must cap retained selection cards at 15.")
-if "selections.size() > VoughtConfig.MAX_SELECTIONS.get()" not in data:
-    errors.append("PowerData does not enforce the rolling selection limit.")
+if 'defineInRange("maxSelections", 15, 0, 500)' not in config:
+    errors.append("The server config must support 15 by default, 0 for unlimited, and values up to 500.")
+if "trimToConfiguredLimit()" not in data or "if (limit <= 0) return;" not in data:
+    errors.append("PowerData does not correctly support the configurable/unlimited selection limit.")
+commands = read("src/main/java/com/makarkondrayenkosalym/voughtpowers/command/PowerCommands.java")
+if "limitCommand()" not in commands or "IntegerArgumentType.integer(0, 500)" not in commands:
+    errors.append("The /powers limit <0-500> command is missing or has the wrong range.")
 if "random.nextDouble() < VoughtConfig.THREE_CHOICE_CHANCE.get() ? 3 : 2" not in catalog:
     errors.append("Draft generation must default to two options with a configured rare three-option event.")
 
