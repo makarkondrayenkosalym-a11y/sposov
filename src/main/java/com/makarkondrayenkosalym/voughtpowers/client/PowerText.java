@@ -32,7 +32,8 @@ public final class PowerText {
             Map.entry("sonic_boom", "Звуковой взрыв"), Map.entry("magnetic_pulse", "Магнитный импульс"),
             Map.entry("shadow_step", "Теневой шаг"), Map.entry("blood_surge", "Кровавый прилив"),
             Map.entry("berserker", "Режим берсерка"), Map.entry("glacier_armor", "Ледяная броня"),
-            Map.entry("predator_sense", "Чутьё хищника"), Map.entry("storm_call", "Призыв бури")
+            Map.entry("predator_sense", "Чутьё хищника"), Map.entry("storm_call", "Призыв бури"),
+            Map.entry("kinetic_aegis", "Кинетический панцирь"), Map.entry("super_punch", "Метеорный удар")
     );
 
     private static final Map<String, String> DRAWBACKS = Map.ofEntries(
@@ -81,7 +82,8 @@ public final class PowerText {
             Map.entry("sonic_boom", "Звуковой взрыв"), Map.entry("magnetic_pulse", "Магнит"),
             Map.entry("shadow_step", "Теневой шаг"), Map.entry("blood_surge", "Кровавый прилив"),
             Map.entry("berserker", "Берсерк"), Map.entry("storm_call", "Буря"),
-            Map.entry("glacier_armor", "Ледяная броня"), Map.entry("predator_sense", "Чутьё")
+            Map.entry("glacier_armor", "Ледяная броня"), Map.entry("predator_sense", "Чутьё"),
+            Map.entry("kinetic_aegis", "Панцирь"), Map.entry("super_punch", "Метеорный удар")
     );
 
     private static final Map<String, String> SHORT_DRAWBACKS = Map.ofEntries(
