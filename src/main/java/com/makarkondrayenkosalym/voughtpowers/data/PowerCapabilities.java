@@ -3,7 +3,7 @@ package com.makarkondrayenkosalym.voughtpowers.data;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.event.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 
 public final class PowerCapabilities {
     public static final Capability<PowerData> PLAYER_POWER =
