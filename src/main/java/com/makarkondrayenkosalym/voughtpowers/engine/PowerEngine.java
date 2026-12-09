@@ -53,8 +53,10 @@ public final class PowerEngine {
         if (data.hasAbility("stone_skin") || data.hasAbility("resistance"))
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 45,
                     data.hasAbility("resistance") ? 1 : 0, true, false, true));
-        if (data.hasAbility("night_vision"))
+        if (data.hasAbility("night_vision") || data.hasAbility("predator_sense"))
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+        if (data.hasAbility("glacier_armor"))
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 45, 1, true, false, true));
         if (data.hasAbility("water_breathing"))
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 45, 0, true, false, true));
         if (data.hasAbility("jump_boost"))
@@ -104,6 +106,16 @@ public final class PowerEngine {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false, true));
         if (data.hasDrawback("fragile_bones") && player.isFallFlying())
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, 0, true, false, true));
+        if (data.hasDrawback("vertigo") && tick % 4200 < 70) {
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 70, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 1, true, false, true));
+        }
+        if (data.hasDrawback("armor_weight") && player.getArmorValue() >= 8)
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 1, true, false, true));
+        if (data.hasDrawback("electrical_sensitivity") && player.isInWater() && tick % 40 == 0)
+            player.hurt(player.damageSources().magic(), 1.5F);
+        if (data.hasDrawback("fire_vulnerability") && player.isOnFire() && tick % 20 == 0)
+            player.hurt(player.damageSources().onFire(), 1.0F);
     }
 
     private static void tickCooldowns(ServerPlayer player) {
@@ -117,7 +129,9 @@ public final class PowerEngine {
     }
 
     private static final Set<String> ACTIVE_ABILITIES = Set.of("laser_eyes", "dash", "shockwave", "teleport",
-            "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot");
+            "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot",
+            "telekinesis", "gravity_well", "thunder_strike", "phase_shift", "poison_cloud", "earth_spikes",
+            "sonic_boom", "magnetic_pulse", "shadow_step", "blood_surge", "berserker", "storm_call");
 
     private static List<String> activeAbilities(PowerData data) {
         List<String> result = new ArrayList<>();
@@ -184,10 +198,137 @@ public final class PowerEngine {
             case "heal_pulse" -> { player.heal(7.0F); cooldown = 220; }
             case "sonic_scream" -> { coneAttack(player, 10.0D, 4.0F, false, false); slowNearby(player, 5.0D); cooldown = 150; }
             case "web_shot" -> { coneAttack(player, 16.0D, 1.0F, false, false); slowNearby(player, 4.0D); cooldown = 100; }
+            case "telekinesis" -> { telekinesisPulse(player); cooldown = 150; }
+            case "gravity_well" -> { gravityWell(player); cooldown = 220; }
+            case "thunder_strike" -> { thunderStrike(player); cooldown = 180; }
+            case "phase_shift" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100, 0, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 2, false, true, true));
+                cooldown = 300;
+            }
+            case "poison_cloud" -> { poisonCloud(player); cooldown = 200; }
+            case "earth_spikes" -> { earthSpikes(player); cooldown = 170; }
+            case "sonic_boom" -> { sonicBoom(player); cooldown = 160; }
+            case "magnetic_pulse" -> { magneticPulse(player); cooldown = 190; }
+            case "shadow_step" -> {
+                teleportForward(player, 5.5D);
+                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 35, 0, true, false, true));
+                cooldown = 120;
+            }
+            case "blood_surge" -> {
+                radialAttack(player, 4.5D, 3.0F, 0.35D, false);
+                player.heal(5.0F);
+                cooldown = 260;
+            }
+            case "berserker" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 120, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 1));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 120, 0));
+                cooldown = 360;
+            }
+            case "storm_call" -> { stormCall(player); cooldown = 260; }
         }
         cooldowns.putInt(id, cooldown);
         player.getPersistentData().put(COOLDOWNS, cooldowns);
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§b[VOUGHT] §fСпособность активирована."));
+    }
+
+    private static void telekinesisPulse(ServerPlayer player) {
+        Vec3 direction = player.getLookAngle().normalize();
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(10.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            Vec3 offset = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+            double forward = offset.dot(direction);
+            if (forward < 0.0D || forward > 10.0D) continue;
+            if (offset.subtract(direction.scale(forward)).lengthSqr() > 4.0D) continue;
+            target.hurt(player.damageSources().playerAttack(player), 3.0F);
+            target.setDeltaMovement(target.getDeltaMovement().add(direction.scale(0.75D)).add(0.0D, 0.55D, 0.0D));
+            target.hurtMarked = true;
+        }
+    }
+
+    private static void gravityWell(ServerPlayer player) {
+        Vec3 center = player.position().add(player.getLookAngle().scale(5.0D));
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                new AABB(center, center).inflate(5.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            Vec3 pull = center.subtract(target.position()).normalize().scale(0.85D);
+            target.setDeltaMovement(target.getDeltaMovement().add(pull));
+            target.hurt(player.damageSources().playerAttack(player), 2.0F);
+            target.hurtMarked = true;
+        }
+    }
+
+    private static void thunderStrike(ServerPlayer player) {
+        Vec3 start = player.getEyePosition();
+        Vec3 end = start.add(player.getLookAngle().scale(24.0D));
+        var hit = player.level().clip(new net.minecraft.world.level.ClipContext(start, end,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        net.minecraft.core.BlockPos pos = hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                ? net.minecraft.core.BlockPos.containing(hit.getLocation())
+                : net.minecraft.core.BlockPos.containing(end);
+        summonLightning(player, pos);
+    }
+
+    private static void poisonCloud(ServerPlayer player) {
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(5.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            target.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+        }
+    }
+
+    private static void earthSpikes(ServerPlayer player) {
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(5.5D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            target.hurt(player.damageSources().playerAttack(player), 6.0F);
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+            target.setDeltaMovement(target.getDeltaMovement().add(0.0D, 0.45D, 0.0D));
+            target.hurtMarked = true;
+        }
+    }
+
+    private static void sonicBoom(ServerPlayer player) {
+        Vec3 direction = player.getLookAngle().normalize();
+        Vec3 origin = player.getEyePosition();
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(16.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            Vec3 offset = target.getBoundingBox().getCenter().subtract(origin);
+            double forward = offset.dot(direction);
+            if (forward < 0.0D || forward > 16.0D) continue;
+            if (offset.subtract(direction.scale(forward)).lengthSqr() > 5.0D) continue;
+            target.hurt(player.damageSources().playerAttack(player), 5.0F);
+            target.knockback(1.7D, -direction.x, -direction.z);
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 1));
+        }
+    }
+
+    private static void magneticPulse(ServerPlayer player) {
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(8.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            Vec3 pull = player.position().add(0.0D, 0.8D, 0.0D).subtract(target.position()).normalize().scale(0.95D);
+            target.setDeltaMovement(target.getDeltaMovement().add(pull));
+            target.hurtMarked = true;
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
+        }
+    }
+
+    private static void stormCall(ServerPlayer player) {
+        List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(11.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player));
+        int strikes = 0;
+        for (LivingEntity target : targets) {
+            if (strikes++ >= 3) break;
+            summonLightning(player, target.blockPosition());
+        }
+    }
+
+    private static void summonLightning(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(player.level());
+        if (bolt == null) return;
+        bolt.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        bolt.setCause(player);
+        player.level().addFreshEntity(bolt);
     }
 
     private static void coneAttack(ServerPlayer player, double range, float damage, boolean ignite, boolean narrow) {
