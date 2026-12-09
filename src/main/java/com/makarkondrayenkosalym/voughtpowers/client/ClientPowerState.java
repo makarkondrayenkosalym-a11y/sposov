@@ -30,6 +30,10 @@ public final class ClientPowerState {
         return result;
     }
 
+    public static synchronized boolean hasPendingOffers() {
+        return !synced.getList("PendingOffers", Tag.TAG_COMPOUND).isEmpty();
+    }
+
     public static synchronized int timerTicks() {
         return synced.getInt("TimerTicks");
     }
