@@ -143,7 +143,9 @@ public final class PowerChoiceScreen extends Screen {
 
             int dividerY = y + 83;
             graphics.fill(x + 7, dividerY, x + cardWidth - 7, dividerY + 1, 0xFF435463);
-            String effectHeader = offer.bundle() ? "СИЛЫ  /  ДЕБАФФЫ" : "СИЛА  /  ДЕБАФФ";
+            String effectHeader = ClientPowerState.debuffsEnabled()
+                    ? (offer.bundle() ? "СИЛЫ  /  ДЕБАФФЫ" : "СИЛА  /  ДЕБАФФ")
+                    : "СИЛЫ  /  ДЕБАФФЫ ОТКЛЮЧЕНЫ";
             graphics.drawString(font,
                     Component.literal(font.plainSubstrByWidth(effectHeader, Math.max(20, cardWidth - 14))),
                     x + 7, y + 87, 0xFF9FC7D4, false);
@@ -159,9 +161,11 @@ public final class PowerChoiceScreen extends Screen {
                     graphics.drawString(font,
                             Component.literal(PowerText.shortAbility(effect.abilityId())),
                             x + 7, effectY, 0xFFE9D7B5, false);
+                    String debuffText = ClientPowerState.debuffsEnabled()
+                            ? "ДЕБАФФ: " + PowerText.drawback(effect.drawbackId())
+                            : "ДЕБАФФЫ ОТКЛЮЧЕНЫ";
                     var debuffLines = font.split(
-                            Component.literal("ДЕБАФФ: " + PowerText.drawback(effect.drawbackId())),
-                            Math.max(40, cardWidth - 14));
+                            Component.literal(debuffText), Math.max(40, cardWidth - 14));
                     int lineCount = Math.min(2, debuffLines.size());
                     for (int lineIndex = 0; lineIndex < lineCount; lineIndex++) {
                         graphics.drawString(font, debuffLines.get(lineIndex),
@@ -169,7 +173,8 @@ public final class PowerChoiceScreen extends Screen {
                     }
                 } else {
                     String line = PowerText.shortAbility(effect.abilityId()) + " → "
-                            + PowerText.drawback(effect.drawbackId());
+                            + (ClientPowerState.debuffsEnabled()
+                            ? PowerText.shortDrawback(effect.drawbackId()) : "БЕЗ ДЕБАФФА");
                     graphics.drawString(font,
                             Component.literal(font.plainSubstrByWidth(line, Math.max(40, cardWidth - 14))),
                             x + 7, effectY, 0xFFE7B7A5, false);
