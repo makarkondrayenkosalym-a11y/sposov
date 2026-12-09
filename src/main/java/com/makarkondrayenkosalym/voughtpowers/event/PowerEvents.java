@@ -9,13 +9,15 @@ import com.makarkondrayenkosalym.voughtpowers.network.ModNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.level.block.CraftingTableBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -84,7 +86,8 @@ public final class PowerEvents {
                 event.setCanceled(true);
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: ты больше не можешь пользоваться верстаком."), true);
             }
-            if (block instanceof DoorBlock && data.hasDrawback("door_lock")) {
+            if ((block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock)
+                    && data.hasDrawback("door_lock")) {
                 event.setCanceled(true);
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: ты не можешь открывать двери."), true);
             }
@@ -98,7 +101,7 @@ public final class PowerEvents {
     @SubscribeEvent
     public void entityInteraction(PlayerInteractEvent.EntityInteract event) {
         if (event.getEntity().level().isClientSide) return;
-        if (!(event.getTarget() instanceof Villager)) return;
+        if (!(event.getTarget() instanceof AbstractVillager)) return;
         event.getEntity().getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
             if (data.hasDrawback("no_trade")) {
                 event.setCanceled(true);
