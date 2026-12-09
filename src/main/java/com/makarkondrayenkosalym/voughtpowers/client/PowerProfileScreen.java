@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.voughtpowers.client;
 
 import com.makarkondrayenkosalym.voughtpowers.data.PowerEffect;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerSelection;
+import com.makarkondrayenkosalym.voughtpowers.data.PowerArchetype;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -35,12 +36,14 @@ public final class PowerProfileScreen extends Screen {
         graphics.drawCenteredString(font, Component.literal("VOUGHT INTERNATIONAL  /  SUBJECT RECORD"), width / 2, top + 13, 0xFFB8E9F4);
         graphics.drawCenteredString(font, Component.literal("ТВОЙ ПРОФИЛЬ СУПЕРЧЕЛОВЕКА"), width / 2, top + 31, 0xFFFFFFFF);
         graphics.drawCenteredString(font, Component.literal(powers.size() + " / 15 СЛОТОВ ЗАНЯТО"), width / 2, top + 49, 0xFF91A9B8);
+        graphics.drawCenteredString(font, Component.literal("ТИП СУБЪЕКТА: " + PowerArchetype.classify(powers)),
+                width / 2, top + 64, 0xFFFFC46B);
 
         int columns = panelWidth < 430 ? 1 : 2;
         int gap = 10;
         int cardWidth = (panelWidth - 26 - (columns - 1) * gap) / columns;
         int rowHeight = 58;
-        int listTop = top + 70;
+        int listTop = top + 84;
         int maxRows = Math.max(1, (height - listTop - 65) / rowHeight);
 
         for (int i = 0; i < powers.size(); i++) {
