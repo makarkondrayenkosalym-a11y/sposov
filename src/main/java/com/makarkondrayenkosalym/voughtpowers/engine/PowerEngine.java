@@ -457,10 +457,16 @@ public final class PowerEngine {
         for (LivingEntity candidate : player.level().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(9.0D),
                 entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
-            Vec3 offset = candidate.getBoundingBox().getCenter().subtract(origin);
+            Vec3 targetPoint = candidate.getBoundingBox().getCenter();
+            Vec3 offset = targetPoint.subtract(origin);
             double forward = offset.dot(direction);
             if (forward < 0.0D || forward > 9.0D || forward >= nearestForward) continue;
             if (offset.subtract(direction.scale(forward)).lengthSqr() > 5.0D) continue;
+            var blockHit = player.level().clip(new net.minecraft.world.level.ClipContext(
+                    origin, targetPoint, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+            if (blockHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                    && blockHit.getLocation().distanceToSqr(origin) < offset.lengthSqr() - 0.25D) continue;
             nearestForward = forward;
             target = candidate;
         }
