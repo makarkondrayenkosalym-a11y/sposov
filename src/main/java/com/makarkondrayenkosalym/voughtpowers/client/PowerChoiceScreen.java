@@ -97,8 +97,7 @@ public final class PowerChoiceScreen extends Screen {
             graphics.renderItem(PowerIcons.forOffer(offer), x + cardWidth / 2 - 8, y + 20);
 
             int titleY = y + 40;
-            List<net.minecraft.network.chat.FormattedText> titleLines =
-                    font.split(Component.literal(offer.title()), Math.max(48, cardWidth - 16));
+            var titleLines = font.split(Component.literal(offer.title()), Math.max(48, cardWidth - 16));
             int titleLineCount = 0;
             for (var line : titleLines) {
                 if (titleLineCount >= 2) break;
