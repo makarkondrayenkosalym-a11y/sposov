@@ -27,7 +27,9 @@ public final class PowerCommands {
                                     context.getSource().sendSuccess(() -> Component.literal("§b[VOUGHT] Интервал выбора: " + seconds + " сек."), true);
                                     return 1;
                                 })))
-                .then(Commands.literal("open").executes(context -> {
+                .then(Commands.literal("open")
+                        .requires(source -> source.hasPermission(2))
+                        .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     PowerRuntime.openChoice(player);
                     return 1;
