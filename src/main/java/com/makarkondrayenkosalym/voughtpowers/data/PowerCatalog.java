@@ -117,7 +117,21 @@ public final class PowerCatalog {
                     new PowerEffect("super_strength", "no_trade"),
                     new PowerEffect("stone_skin", "no_beds"),
                     new PowerEffect("jump_boost", "fragile_bones"),
-                    new PowerEffect("resistance", "slow_mining")))    );
+                    new PowerEffect("resistance", "slow_mining"))),
+            new PowerOffer("kit_stormfront", "КОМПЛЕКТ: ШТОРМФРОНТ",
+                    "Жестокий воздушный боец с электрическими атаками, полётом и сверхпрочностью.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("electric_burst", "water_weakness"),
+                    new PowerEffect("flight", "no_trade"),
+                    new PowerEffect("resistance", "sunlight_sickness"),
+                    new PowerEffect("fire_breath", "no_shield"))),
+            new PowerOffer("kit_starlight", "КОМПЛЕКТ: ЗВЁЗДНЫЙ СВЕТ",
+                    "Поглощение энергии, ослепляющие вспышки, лечение и ночное зрение.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("electric_burst", "chronic_hunger"),
+                    new PowerEffect("heal_pulse", "no_crafting"),
+                    new PowerEffect("night_vision", "blindness_spasms"),
+                    new PowerEffect("shockwave", "migraine")))    );
 
     private PowerCatalog() {}
 
