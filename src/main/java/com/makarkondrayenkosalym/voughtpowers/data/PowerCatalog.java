@@ -46,7 +46,13 @@ public final class PowerCatalog {
             one("predator_sense", "Чутьё хищника", "Пассивно ощущай опасность и лучше видь в темноте.", PowerRarity.RARE, "blindness_spasms"),
             one("storm_call", "Призыв бури", "Вызывай молнии вокруг себя.", PowerRarity.EPIC, "water_weakness"),
             one("kinetic_aegis", "Кинетический панцирь", "Пассивно поглощай 40% любого входящего урона и отбрасывай атакующего.", PowerRarity.EPIC, "no_trade"),
-            one("super_punch", "Метеорный удар", "Нанеси мощный прямой удар по ближайшей цели перед собой и отбрось её на несколько блоков.", PowerRarity.EPIC, "fragile_body")
+            one("super_punch", "Метеорный удар", "Нанеси мощный прямой удар по ближайшей цели перед собой и отбрось её на несколько блоков.", PowerRarity.EPIC, "fragile_body"),
+            one("energy_bolt", "Энергетический разряд", "Выстрели сфокусированным электрическим зарядом прямо из ладони на расстояние до 34 блоков.", PowerRarity.EPIC, "electrical_sensitivity"),
+            one("titan_leap", "Прыжок титана", "Взлети вверх мощным прыжком на десятки блоков, оставляя за собой ударную волну.", PowerRarity.EPIC, "fall_vulnerability"),
+            one("nova_burst", "Сверхновая", "Выпусти огромную энергетическую волну вокруг себя, нанося урон и отбрасывая врагов.", PowerRarity.LEGENDARY, "fragile_body"),
+            one("time_stop", "Остановка времени", "На несколько секунд заморозь существ вокруг себя.", PowerRarity.LEGENDARY, "migraine"),
+            one("colossus", "Колосс", "Получи дополнительные сердца, огромную физическую силу и повышенную защиту.", PowerRarity.LEGENDARY, "chronic_hunger"),
+            one("phoenix_core", "Ядро феникса", "Восстанавливай здоровье, не гори и окружи себя пламенной аурой.", PowerRarity.EPIC, "water_weakness")
     );
 
     private static final List<PowerOffer> KITS = List.of(
