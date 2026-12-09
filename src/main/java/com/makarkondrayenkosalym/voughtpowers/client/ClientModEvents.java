@@ -13,6 +13,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(VoughtKeys.PROFILE);
+        event.register(VoughtKeys.NEXT_POWER);
         event.register(VoughtKeys.ACTIVATE);
     }
 }
