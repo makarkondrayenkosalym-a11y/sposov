@@ -32,6 +32,9 @@ jobs:
         with:
           gradle-version: '8.8'
 
+      - name: Validate power catalogue
+        run: python3 scripts/validate_catalog.py
+
       - name: Build Forge mod
         run: gradle --no-daemon build
 
