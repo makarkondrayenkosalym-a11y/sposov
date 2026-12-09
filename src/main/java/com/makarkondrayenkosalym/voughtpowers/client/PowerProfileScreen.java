@@ -37,7 +37,7 @@ public final class PowerProfileScreen extends Screen {
         int columns = panelWidth < 430 ? 1 : 2;
         int gap = 10;
         int cardWidth = (panelWidth - 26 - (columns - 1) * gap) / columns;
-        int rowHeight = 48;
+        int rowHeight = 58;
         int listTop = top + 70;
         int maxRows = Math.max(1, (height - listTop - 65) / rowHeight);
 
@@ -54,10 +54,18 @@ public final class PowerProfileScreen extends Screen {
                     x + 8, y + 5, 0xFFFFFFFF, false);
             graphics.drawString(font, Component.literal(selection.rarity().displayName()
                     + (selection.bundle() ? "  •  КОМПЛЕКТ" : "")), x + 8, y + 18, selection.rarity().color(), false);
-            String effects = selection.effects().stream()
-                    .map(PowerEffect::drawbackId).map(PowerProfileScreen::pretty).reduce((a, b) -> a + ", " + b).orElse("—");
-            graphics.drawString(font, Component.literal("Побочные эффекты: " + effects),
-                    x + 8, y + 31, 0xFFE7B7A5, false);
+            String abilities = selection.effects().stream().map(PowerEffect::abilityId)
+                    .map(PowerText::ability).limit(2).reduce((a, b) -> a + ", " + b).orElse("—");
+            String drawbacks = selection.effects().stream().map(PowerEffect::drawbackId)
+                    .map(PowerText::drawback).limit(2).reduce((a, b) -> a + ", " + b).orElse("—");
+            if (selection.effects().size() > 2) {
+                abilities += " +" + (selection.effects().size() - 2);
+                drawbacks += " +" + (selection.effects().size() - 2);
+            }
+            graphics.drawString(font, Component.literal(font.plainSubstrByWidth("Силы: " + abilities, cardWidth - 16)),
+                    x + 8, y + 31, 0xFFB9DCE7, false);
+            graphics.drawString(font, Component.literal(font.plainSubstrByWidth("Недостатки: " + drawbacks, cardWidth - 16)),
+                    x + 8, y + 43, 0xFFE7B7A5, false);
         }
 
         if (powers.isEmpty()) {
