@@ -8,14 +8,21 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
+/**
+ * Vought serum draft screen. It deliberately uses vanilla item sprites and
+ * Minecraft's font so the GUI remains crisp at every GUI scale.
+ */
 public final class PowerChoiceScreen extends Screen {
+    private static final int CARD_GAP = 10;
+    private static final int PANEL_INSET = 16;
+
     private final List<PowerOffer> offers;
     private int panelTop;
     private int cardWidth;
+    private int cardHeight;
     private int left;
+    private long openedAt;
 
     public PowerChoiceScreen(List<PowerOffer> offers) {
         super(Component.literal("VOUGHT LABORATORIES"));
@@ -24,21 +31,25 @@ public final class PowerChoiceScreen extends Screen {
 
     @Override
     protected void init() {
+        openedAt = System.currentTimeMillis();
         int count = Math.max(1, offers.size());
-        int gap = 10;
-        int availableWidth = Math.max(180, width - 32);
-        cardWidth = Math.min(224, Math.max(72, (availableWidth - (count - 1) * gap) / count));
-        int total = count * cardWidth + (count - 1) * gap;
-        left = Math.max(8, (width - total) / 2);
-        panelTop = Math.max(32, Math.min(Math.max(32, height - 260), height / 2 - 112));
+        int usableWidth = Math.max(count * 72 + (count - 1) * CARD_GAP, width - 48);
+        cardWidth = Math.min(224, Math.max(72, (usableWidth - (count - 1) * CARD_GAP) / count));
+        int totalWidth = count * cardWidth + (count - 1) * CARD_GAP;
+        left = Math.max(8, (width - totalWidth) / 2);
+
+        cardHeight = Math.min(170, Math.max(126, height - 82));
+        int fullPanelHeight = cardHeight + 70;
+        panelTop = Math.max(14, (height - fullPanelHeight) / 2 + 34);
+        panelTop = Math.min(panelTop, Math.max(14, height - cardHeight - 38));
 
         for (int i = 0; i < offers.size(); i++) {
             final int index = i;
-            int x = left + i * (cardWidth + gap);
-            addRenderableWidget(Button.builder(Component.literal("ВЫБРАТЬ"), button -> {
+            int x = left + i * (cardWidth + CARD_GAP);
+            addRenderableWidget(Button.builder(Component.literal("ВЫБРАТЬ СЫВОРОТКУ"), button -> {
                 ModNetwork.requestChoice(index);
                 minecraft.setScreen(null);
-            }).bounds(x + 10, panelTop + 190, cardWidth - 20, 20).build());
+            }).bounds(x + 7, panelTop + cardHeight + 10, cardWidth - 14, 20).build());
         }
     }
 
@@ -46,99 +57,97 @@ public final class PowerChoiceScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.fill(0, 0, width, height, 0xB900080E);
-        int panelWidth = Math.min(width - 20, offers.size() * cardWidth + (offers.size() - 1) * 12 + 32);
-        int panelLeft = (width - panelWidth) / 2;
-        graphics.fill(panelLeft, panelTop - 34, panelLeft + panelWidth, panelTop + 226, 0xF0111C26);
-        graphics.fill(panelLeft, panelTop - 34, panelLeft + panelWidth, panelTop - 31, 0xFF42A9C6);
-        graphics.drawCenteredString(font, Component.literal("VOUGHT  /  COMPOUND V"), width / 2, panelTop - 25, 0xFFB8E9F4);
-        graphics.drawCenteredString(font, Component.literal("ВЫБЕРИ СВОЮ СЫВОРОТКУ"), width / 2, panelTop - 8, 0xFFFFFFFF);
 
+        int totalWidth = offers.size() * cardWidth + Math.max(0, offers.size() - 1) * CARD_GAP;
+        int panelWidth = totalWidth + PANEL_INSET * 2;
+        int panelLeft = (width - panelWidth) / 2;
+        int panelBottom = panelTop + cardHeight + 36;
+
+        graphics.fill(panelLeft, panelTop - 34, panelLeft + panelWidth, panelBottom, 0xF0111C26);
+        graphics.fill(panelLeft, panelTop - 34, panelLeft + panelWidth, panelTop - 31, 0xFF42A9C6);
+        graphics.fill(panelLeft, panelTop - 31, panelLeft + 2, panelBottom, 0xFF263D4C);
+        graphics.fill(panelLeft + panelWidth - 2, panelTop - 31, panelLeft + panelWidth, panelBottom, 0xFF263D4C);
+
+        graphics.drawCenteredString(font, Component.literal("VOUGHT INTERNATIONAL  /  COMPOUND V"),
+                width / 2, panelTop - 25, 0xFFB8E9F4);
+        graphics.drawCenteredString(font, Component.literal("ВЫБЕРИ СВОЮ СЫВОРОТКУ"),
+                width / 2, panelTop - 11, 0xFFFFFFFF);
+
+        long elapsed = Math.max(0L, System.currentTimeMillis() - openedAt);
         for (int i = 0; i < offers.size(); i++) {
             PowerOffer offer = offers.get(i);
-            int x = left + i * (cardWidth + 10);
-            int y = panelTop + 12;
+            int x = left + i * (cardWidth + CARD_GAP);
+            int y = panelTop;
             int color = offer.rarity().color();
-            graphics.fill(x, y, x + cardWidth, y + 170, 0xFF202D39);
+            boolean hovered = mouseX >= x && mouseX < x + cardWidth
+                    && mouseY >= y && mouseY < y + cardHeight;
+
+            graphics.fill(x, y, x + cardWidth, y + cardHeight, hovered ? 0xFF2A3D4B : 0xFF202D39);
             graphics.fill(x, y, x + cardWidth, y + 3, color);
-            graphics.fill(x + 1, y + 4, x + 2, y + 169, color);
-            graphics.drawCenteredString(font, Component.literal(offer.rarity().displayName()), x + cardWidth / 2, y + 10, color);
+            graphics.fill(x, y + 3, x + 2, y + cardHeight - 1, color);
+            graphics.fill(x + 2, y + cardHeight - 1, x + cardWidth - 1, y + cardHeight, 0xFF405361);
 
-            graphics.renderItem(iconFor(offer), x + cardWidth / 2 - 8, y + 23);
-            int titleY = y + 42;
-            for (var line : font.split(Component.literal(offer.title()), cardWidth - 18)) {
+            int pulse = (int) (Math.sin(elapsed / 360.0D + i * 0.8D) * 12.0D + 24.0D);
+            int scanX = x + 2 + (int) ((elapsed / 22L + i * 31L) % Math.max(1, cardWidth - 5));
+            int scanColor = (pulse << 24) | (color & 0x00FFFFFF);
+            graphics.fill(scanX, y + 2, Math.min(x + cardWidth - 2, scanX + 8), y + 4, scanColor);
+
+            graphics.drawCenteredString(font, Component.literal(offer.rarity().displayName()),
+                    x + cardWidth / 2, y + 8, color);
+            graphics.renderItem(PowerIcons.forOffer(offer), x + cardWidth / 2 - 8, y + 20);
+
+            int titleY = y + 40;
+            List<net.minecraft.network.chat.FormattedText> titleLines =
+                    font.split(Component.literal(offer.title()), Math.max(48, cardWidth - 16));
+            int titleLineCount = 0;
+            for (var line : titleLines) {
+                if (titleLineCount >= 2) break;
                 graphics.drawCenteredString(font, line, x + cardWidth / 2, titleY, 0xFFFFFFFF);
-                titleY += 10;
-                if (titleY > y + 64) break;
+                titleY += 9;
+                titleLineCount++;
             }
 
-            int descY = y + 68;
-            for (var line : font.split(Component.literal(offer.description()), cardWidth - 18)) {
-                if (descY > y + 109) break;
-                graphics.drawString(font, line, x + 9, descY, 0xFFCED8E0, false);
-                descY += 10;
+            int descY = y + 60;
+            int descLines = 0;
+            for (var line : font.split(Component.literal(offer.description()), Math.max(48, cardWidth - 16))) {
+                if (descLines >= 2 || descY > y + 79) break;
+                graphics.drawString(font, line, x + 8, descY, 0xFFCED8E0, false);
+                descY += 9;
+                descLines++;
             }
 
-            graphics.fill(x + 8, y + 116, x + cardWidth - 8, y + 117, 0xFF435463);
-            String effectHeader = offer.bundle() ? "СИЛЫ / ДЕБАФЫ" : "СИЛА / ДЕБАФ";
-            graphics.drawString(font, Component.literal(font.plainSubstrByWidth(effectHeader, cardWidth - 18)),
-                    x + 9, y + 120, 0xFF9FC7D4, false);
-            int effectY = y + 133;
-            for (PowerEffect effect : offer.effects()) {
-                String line = PowerText.shortAbility(effect.abilityId()) + "  •  − " + PowerText.shortDrawback(effect.drawbackId());
-                graphics.drawString(font, Component.literal(font.plainSubstrByWidth(line, cardWidth - 18)), x + 9, effectY, 0xFFE9D7B5, false);
-                effectY += 9;
-                if (effectY > y + 168) break;
+            int dividerY = y + 83;
+            graphics.fill(x + 7, dividerY, x + cardWidth - 7, dividerY + 1, 0xFF435463);
+            String effectHeader = offer.bundle() ? "СИЛЫ  /  ПОБОЧНЫЕ ЭФФЕКТЫ" : "СИЛА  /  ПОБОЧНЫЙ ЭФФЕКТ";
+            graphics.drawString(font,
+                    Component.literal(font.plainSubstrByWidth(effectHeader, Math.max(44, cardWidth - 14))),
+                    x + 7, y + 87, 0xFF9FC7D4, false);
+
+            int effectY = y + 100;
+            int maxEffectLines = Math.max(1, (cardHeight - 105) / 8);
+            int shown = Math.min(offer.effects().size(), maxEffectLines);
+            for (int effectIndex = 0; effectIndex < shown; effectIndex++) {
+                PowerEffect effect = offer.effects().get(effectIndex);
+                String line = PowerText.shortAbility(effect.abilityId()) + "  •  − "
+                        + PowerText.shortDrawback(effect.drawbackId());
+                graphics.drawString(font,
+                        Component.literal(font.plainSubstrByWidth(line, Math.max(44, cardWidth - 14))),
+                        x + 7, effectY, 0xFFE9D7B5, false);
+                effectY += 8;
+            }
+
+            int hiddenEffects = offer.effects().size() - shown;
+            if (hiddenEffects > 0) {
+                graphics.drawString(font, Component.literal("+ " + hiddenEffects + " ЕЩЁ"),
+                        x + 7, Math.min(y + cardHeight - 10, effectY), 0xFF9FC7D4, false);
             }
         }
 
+        if (offers.isEmpty()) {
+            graphics.drawCenteredString(font, Component.literal("НЕТ ДОСТУПНЫХ СЫВОРОТОК"),
+                    width / 2, height / 2, 0xFFFFFFFF);
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
-    }
-
-    private static ItemStack iconFor(PowerOffer offer) {
-        if (offer.bundle()) return new ItemStack(Items.NETHER_STAR);
-        if (offer.effects().isEmpty()) return new ItemStack(Items.POTION);
-        return switch (offer.effects().get(0).abilityId()) {
-            case "laser_eyes", "fire_breath" -> new ItemStack(Items.BLAZE_POWDER);
-            case "flight", "slow_fall" -> new ItemStack(Items.FEATHER);
-            case "super_strength", "stone_skin" -> new ItemStack(Items.IRON_INGOT);
-            case "speedster", "haste" -> new ItemStack(Items.SUGAR);
-            case "regeneration", "heal_pulse" -> new ItemStack(Items.GOLDEN_APPLE);
-            case "dash", "jump_boost" -> new ItemStack(Items.RABBIT_FOOT);
-            case "shockwave" -> new ItemStack(Items.TNT);
-            case "teleport" -> new ItemStack(Items.ENDER_PEARL);
-            case "electric_burst" -> new ItemStack(Items.LIGHTNING_ROD);
-            case "ice_burst" -> new ItemStack(Items.SNOWBALL);
-            case "invisibility" -> new ItemStack(Items.GLASS_BOTTLE);
-            case "sonic_scream" -> new ItemStack(Items.GOAT_HORN);
-            case "night_vision" -> new ItemStack(Items.GOLDEN_CARROT);
-            case "water_breathing" -> new ItemStack(Items.PUFFERFISH);
-            case "resistance" -> new ItemStack(Items.SHIELD);
-            case "web_shot" -> new ItemStack(Items.STRING);
-            case "telekinesis" -> new ItemStack(Items.LEAD);
-            case "gravity_well" -> new ItemStack(Items.COMPASS);
-            case "thunder_strike", "storm_call" -> new ItemStack(Items.LIGHTNING_ROD);
-            case "phase_shift", "shadow_step" -> new ItemStack(Items.ENDER_PEARL);
-            case "poison_cloud" -> new ItemStack(Items.SPIDER_EYE);
-            case "earth_spikes" -> new ItemStack(Items.POINTED_DRIPSTONE);
-            case "sonic_boom" -> new ItemStack(Items.GOAT_HORN);
-            case "magnetic_pulse" -> new ItemStack(Items.IRON_INGOT);
-            case "blood_surge" -> new ItemStack(Items.REDSTONE);
-            case "berserker" -> new ItemStack(Items.IRON_AXE);
-            case "glacier_armor" -> new ItemStack(Items.PACKED_ICE);
-            case "predator_sense" -> new ItemStack(Items.SPYGLASS);
-            default -> new ItemStack(Items.POTION);
-        };
-    }
-
-    private static String pretty(String id) {
-        String[] parts = id.replace('_', ' ').split(" ");
-        StringBuilder out = new StringBuilder();
-        for (String part : parts) {
-            if (part.isEmpty()) continue;
-            if (out.length() > 0) out.append(' ');
-            out.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-        }
-        return out.toString();
     }
 
     @Override
