@@ -47,7 +47,16 @@ public final class PowerEvents {
     public void playerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
-                if (data.timerTicks() == 0) data.resetTimer();
+                ModNetwork.sync(player, data.serializeNBT());
+                PowerRuntime.resendPending(player);
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public void playerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
                 ModNetwork.sync(player, data.serializeNBT());
                 PowerRuntime.resendPending(player);
             });
