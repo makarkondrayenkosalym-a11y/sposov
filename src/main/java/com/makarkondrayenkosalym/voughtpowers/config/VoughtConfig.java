@@ -10,6 +10,7 @@ public final class VoughtConfig {
     public static final ForgeConfigSpec.DoubleValue THREE_CHOICE_CHANCE;
     public static final ForgeConfigSpec.IntValue MAX_SELECTIONS;
     public static final ForgeConfigSpec.IntValue HASTE_REFRESH_TICKS;
+    public static final ForgeConfigSpec.BooleanValue DEBUFFS_ENABLED;
     public static final ForgeConfigSpec SERVER_SPEC;
 
     static {
@@ -32,6 +33,12 @@ public final class VoughtConfig {
         HASTE_REFRESH_TICKS = BUILDER
                 .comment("How often the Haste II effect is refreshed, in ticks. 20 ticks = 1 second.")
                 .defineInRange("hasteRefreshTicks", 20, 5, 200);
+        BUILDER.pop();
+
+        BUILDER.push("gameplay");
+        DEBUFFS_ENABLED = BUILDER
+                .comment("Whether negative power drawbacks are active. Can be toggled with /powers debuffs.")
+                .define("debuffsEnabled", true);
         BUILDER.pop();
 
         SERVER_SPEC = BUILDER.build();
