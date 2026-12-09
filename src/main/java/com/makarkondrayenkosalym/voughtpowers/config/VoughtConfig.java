@@ -9,6 +9,7 @@ public final class VoughtConfig {
     public static final ForgeConfigSpec.DoubleValue KIT_CHANCE;
     public static final ForgeConfigSpec.DoubleValue THREE_CHOICE_CHANCE;
     public static final ForgeConfigSpec.IntValue MAX_SELECTIONS;
+    public static final ForgeConfigSpec.IntValue HASTE_REFRESH_TICKS;
     public static final ForgeConfigSpec SERVER_SPEC;
 
     static {
@@ -26,6 +27,13 @@ public final class VoughtConfig {
                 .comment("Maximum number of retained selection cards.")
                 .defineInRange("maxSelections", 15, 1, 15);
         BUILDER.pop();
+
+        BUILDER.push("abilities");
+        HASTE_REFRESH_TICKS = BUILDER
+                .comment("How often the Haste II effect is refreshed, in ticks. 20 ticks = 1 second.")
+                .defineInRange("hasteRefreshTicks", 20, 5, 200);
+        BUILDER.pop();
+
         SERVER_SPEC = BUILDER.build();
     }
 
