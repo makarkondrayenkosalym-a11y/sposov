@@ -57,6 +57,7 @@ public final class PowerRuntime {
     }
 
     public static void clear(ServerPlayer player) {
+        com.makarkondrayenkosalym.voughtpowers.engine.PowerEngine.clearCooldowns(player);
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
             data.clear();
             ModNetwork.sync(player, data.serializeNBT());
