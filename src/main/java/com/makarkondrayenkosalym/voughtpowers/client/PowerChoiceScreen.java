@@ -56,10 +56,14 @@ public final class PowerChoiceScreen extends Screen {
                 selectionSubmitted = true;
                 for (Button pendingButton : choiceButtons) {
                     pendingButton.active = false;
-                    pendingButton.setMessage(Component.literal("ОТПРАВКА..."));
+                    pendingButton.setMessage(Component.literal("..."));
                 }
                 ModNetwork.requestChoice(index);
             }).bounds(x + 7, panelTop + cardHeight + 10, cardWidth - 14, 20).build();
+            if (selectionSubmitted) {
+                choiceButton.active = false;
+                choiceButton.setMessage(Component.literal("..."));
+            }
             choiceButtons.add(choiceButton);
             addRenderableWidget(choiceButton);
         }
