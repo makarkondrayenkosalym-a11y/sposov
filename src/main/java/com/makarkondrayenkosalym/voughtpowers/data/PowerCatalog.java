@@ -44,7 +44,9 @@ public final class PowerCatalog {
             one("berserker", "Режим берсерка", "Временно получай огромную силу и скорость.", PowerRarity.EPIC, "no_trade"),
             one("glacier_armor", "Ледяная броня", "Пассивно снижай входящий урон и замедляй нападающих.", PowerRarity.RARE, "fire_vulnerability"),
             one("predator_sense", "Чутьё хищника", "Пассивно ощущай опасность и лучше видь в темноте.", PowerRarity.RARE, "blindness_spasms"),
-            one("storm_call", "Призыв бури", "Вызывай молнии вокруг себя.", PowerRarity.EPIC, "water_weakness")
+            one("storm_call", "Призыв бури", "Вызывай молнии вокруг себя.", PowerRarity.EPIC, "water_weakness"),
+            one("kinetic_aegis", "Кинетический панцирь", "Пассивно поглощай 40% любого входящего урона и отбрасывай атакующего.", PowerRarity.EPIC, "no_trade"),
+            one("super_punch", "Метеорный удар", "Нанеси мощный прямой удар по ближайшей цели перед собой и отбрось её на несколько блоков.", PowerRarity.EPIC, "fragile_body")
     );
 
     private static final List<PowerOffer> KITS = List.of(
