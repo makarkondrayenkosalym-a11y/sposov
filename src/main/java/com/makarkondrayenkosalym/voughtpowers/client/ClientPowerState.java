@@ -15,7 +15,8 @@ public final class ClientPowerState {
     private static final Set<String> ACTIVE_IDS = Set.of("laser_eyes", "dash", "shockwave", "teleport",
             "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot",
             "telekinesis", "gravity_well", "thunder_strike", "phase_shift", "poison_cloud", "earth_spikes",
-            "sonic_boom", "magnetic_pulse", "shadow_step", "blood_surge", "berserker", "storm_call", "super_punch");
+            "sonic_boom", "magnetic_pulse", "shadow_step", "blood_surge", "berserker", "storm_call", "super_punch",
+            "energy_bolt", "titan_leap", "nova_burst", "time_stop");
 
     private ClientPowerState() {}
 
