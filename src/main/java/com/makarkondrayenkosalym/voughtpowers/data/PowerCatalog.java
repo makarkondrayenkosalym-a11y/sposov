@@ -1,0 +1,103 @@
+package com.makarkondrayenkosalym.voughtpowers.data;
+
+import com.makarkondrayenkosalym.voughtpowers.config.VoughtConfig;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.util.RandomSource;
+
+public final class PowerCatalog {
+    private static final List<PowerOffer> INDIVIDUALS = List.of(
+            one("laser_eyes", "Лазерные глаза", "Выпускай мощный луч из глаз. Активируется клавишей способности.", PowerRarity.EPIC, "narcolepsy"),
+            one("flight", "Полёт", "Свободный полёт как у супергероя. Пассивная способность.", PowerRarity.EPIC, "door_lock"),
+            one("super_strength", "Сверхсила", "Увеличенная сила ближнего боя.", PowerRarity.RARE, "no_crafting"),
+            one("speedster", "Сверхскорость", "Постоянно повышенная скорость передвижения.", PowerRarity.RARE, "fall_vulnerability"),
+            one("regeneration", "Регенерация", "Постепенно восстанавливай здоровье.", PowerRarity.RARE, "chronic_hunger"),
+            one("stone_skin", "Каменная кожа", "Снижение входящего урона.", PowerRarity.RARE, "weak_lungs"),
+            one("dash", "Сверхрывок", "Мощный рывок вперёд.", PowerRarity.COMMON, "fragile_bones"),
+            one("shockwave", "Ударная волна", "Отбрось ближайших врагов ударом по земле.", PowerRarity.RARE, "no_shield"),
+            one("teleport", "Короткая телепортация", "Переместись в направлении взгляда.", PowerRarity.EPIC, "teleport_sickness"),
+            one("fire_breath", "Огненное дыхание", "Подожги существ перед собой.", PowerRarity.RARE, "sunlight_sickness"),
+            one("electric_burst", "Электрический разряд", "Поражай ближайших врагов электричеством.", PowerRarity.RARE, "water_weakness"),
+            one("ice_burst", "Ледяной импульс", "Замедли существ вокруг себя.", PowerRarity.COMMON, "temperature_sensitivity"),
+            one("invisibility", "Невидимость", "Стань невидимым на короткое время.", PowerRarity.EPIC, "no_trade"),
+            one("heal_pulse", "Импульс восстановления", "Мгновенно восстанови часть здоровья.", PowerRarity.COMMON, "no_beds"),
+            one("sonic_scream", "Звуковой крик", "Оглуши существ мощной звуковой волной.", PowerRarity.RARE, "migraine"),
+            one("night_vision", "Ночное зрение", "Постоянное ночное зрение.", PowerRarity.COMMON, "blindness_spasms"),
+            one("water_breathing", "Подводное дыхание", "Дыши под водой.", PowerRarity.COMMON, "sunlight_sickness"),
+            one("jump_boost", "Усиленный прыжок", "Прыгай значительно выше.", PowerRarity.COMMON, "fragile_bones"),
+            one("haste", "Ускоренная добыча", "Быстрее добывай блоки.", PowerRarity.COMMON, "slow_mining"),
+            one("resistance", "Повышенная стойкость", "Постоянно получай меньше урона.", PowerRarity.EPIC, "chronic_hunger"),
+            one("slow_fall", "Мягкое падение", "Замедленное падение и снижение риска разбиться.", PowerRarity.COMMON, "short_sight"),
+            one("web_shot", "Паутинный выстрел", "Замедли цель плотной энергетической паутиной.", PowerRarity.RARE, "no_bows")
+    );
+
+    private static final List<PowerOffer> KITS = List.of(
+            new PowerOffer("kit_homelander", "КОМПЛЕКТ: ХОУМЛЕНДЕР",
+                    "Экспериментальный профиль Воут: полёт, лазеры, сверхсила и прочная кожа. Каждая сила имеет отдельный побочный эффект.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("laser_eyes", "blindness_spasms"),
+                    new PowerEffect("flight", "door_lock"),
+                    new PowerEffect("super_strength", "no_crafting"),
+                    new PowerEffect("stone_skin", "chronic_hunger"))),
+            new PowerOffer("kit_atrain", "КОМПЛЕКТ: A-TRAIN",
+                    "Сверхскорость, рывок, усиленный прыжок и ускоренная добыча. Организм не выдерживает постоянную перегрузку.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("speedster", "fall_vulnerability"),
+                    new PowerEffect("dash", "fragile_bones"),
+                    new PowerEffect("jump_boost", "short_sight"),
+                    new PowerEffect("haste", "chronic_hunger"))),
+            new PowerOffer("kit_soldier_boy", "КОМПЛЕКТ: СОЛДАТИК",
+                    "Тяжёлая броня организма, сверхсила и разрушительный удар. Побочные эффекты затрагивают координацию и выносливость.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("super_strength", "no_trade"),
+                    new PowerEffect("stone_skin", "weak_lungs"),
+                    new PowerEffect("shockwave", "narcolepsy"),
+                    new PowerEffect("resistance", "no_shield")))
+    );
+
+    private PowerCatalog() {}
+
+    private static PowerOffer one(String id, String title, String description, PowerRarity rarity, String drawback) {
+        return new PowerOffer(id, title, description, rarity, false, List.of(new PowerEffect(id, drawback)));
+    }
+
+    public static List<PowerOffer> generate(RandomSource random, PowerData data) {
+        int count = random.nextDouble() < VoughtConfig.THREE_CHOICE_CHANCE.get() ? 3 : 2;
+        List<PowerOffer> result = new ArrayList<>();
+        Set<String> used = new HashSet<>();
+        boolean kitAllowed = data.choicesMade() >= 2 && random.nextDouble() < VoughtConfig.KIT_CHANCE.get();
+
+        for (int i = 0; i < count; i++) {
+            PowerOffer chosen = null;
+            if (kitAllowed && result.stream().noneMatch(PowerOffer::bundle)) {
+                List<PowerOffer> availableKits = KITS.stream()
+                        .filter(o -> !data.hasSelection(o.id()) && !used.contains(o.id())).toList();
+                if (!availableKits.isEmpty()) {
+                    chosen = availableKits.get(random.nextInt(availableKits.size()));
+                    kitAllowed = false;
+                }
+            }
+            if (chosen == null) {
+                List<PowerOffer> available = INDIVIDUALS.stream()
+                        .filter(o -> !data.hasAbility(o.id()) && !used.contains(o.id())).toList();
+                if (available.isEmpty()) available = INDIVIDUALS;
+                chosen = pickWeighted(available, random);
+            }
+            used.add(chosen.id());
+            result.add(chosen);
+        }
+        return result;
+    }
+
+    private static PowerOffer pickWeighted(List<PowerOffer> pool, RandomSource random) {
+        int roll = random.nextInt(100);
+        PowerRarity wanted = roll < 54 ? PowerRarity.COMMON
+                : roll < 84 ? PowerRarity.RARE
+                : roll < 98 ? PowerRarity.EPIC : PowerRarity.LEGENDARY;
+        List<PowerOffer> matching = pool.stream().filter(o -> o.rarity() == wanted).toList();
+        if (matching.isEmpty()) matching = pool;
+        return matching.get(random.nextInt(matching.size()));
+    }
+}
