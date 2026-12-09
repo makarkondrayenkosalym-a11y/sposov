@@ -43,11 +43,15 @@ public final class PowerRuntime {
     public static void chooseRandom(ServerPlayer player) {
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
             List<PowerOffer> offers = data.pendingOffers();
-            if (!offers.isEmpty()) choose(player, player.getRandom().nextInt(offers.size()));
+            if (!offers.isEmpty()) choose(player, player.getRandom().nextInt(offers.size()), true);
         });
     }
 
     public static void choose(ServerPlayer player, int index) {
+        choose(player, index, false);
+    }
+
+    private static void choose(ServerPlayer player, int index, boolean automatic) {
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
             List<PowerOffer> offers = data.pendingOffers();
             if (offers.isEmpty() || index < 0 || index >= offers.size()) return;
@@ -58,7 +62,9 @@ public final class PowerRuntime {
             data.resetTimer();
 
             ModNetwork.sync(player, data.serializeNBT());
-            player.sendSystemMessage(Component.literal("§b[VOUGHT] §fСыворотка принята: §e" + chosen.title()));
+            player.sendSystemMessage(Component.literal(automatic
+                    ? "§e[VOUGHT] Время вышло! Автоматически выбрана сыворотка: §f" + chosen.title()
+                    : "§b[VOUGHT] §fСыворотка принята: §e" + chosen.title()));
             player.sendSystemMessage(Component.literal("§7Выборов в профиле: §f"
                     + data.selections().size() + "/15"));
         });
