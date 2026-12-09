@@ -48,6 +48,12 @@ public final class PowerIcons {
             case "poison_cloud" -> new ItemStack(Items.SPIDER_EYE);
             case "magnetic_pulse" -> new ItemStack(Items.IRON_INGOT);
             case "berserker" -> new ItemStack(Items.IRON_AXE);
+            case "energy_bolt" -> new ItemStack(Items.LIGHTNING_ROD);
+            case "titan_leap" -> new ItemStack(Items.RABBIT_FOOT);
+            case "nova_burst" -> new ItemStack(Items.NETHER_STAR);
+            case "time_stop" -> new ItemStack(Items.CLOCK);
+            case "colossus" -> new ItemStack(Items.ANVIL);
+            case "phoenix_core" -> new ItemStack(Items.BLAZE_POWDER);
             default -> new ItemStack(Items.POTION);
         };
     }
