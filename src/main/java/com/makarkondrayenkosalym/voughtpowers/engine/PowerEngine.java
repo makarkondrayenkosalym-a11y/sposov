@@ -344,24 +344,30 @@ public final class PowerEngine {
                 cooldown = 360;
             }
             case "dash" -> {
-                player.setDeltaMovement(player.getLookAngle().scale(1.85D).add(0.0D, 0.18D, 0.0D));
+                double dashForce = data.hasAbility("speedster") ? 6.5D : 4.5D;
+                player.setDeltaMovement(player.getLookAngle().scale(dashForce).add(0.0D, 0.35D, 0.0D));
                 player.hurtMarked = true;
-                emitBurst(player, ParticleTypes.CLOUD, 12, 0.35D, 0.08D);
-                emitBurst(player, ParticleTypes.END_ROD, 7, 0.28D, 0.035D);
+                emitBurst(player, ParticleTypes.CLOUD, 24, 0.48D, 0.12D);
+                emitBurst(player, ParticleTypes.END_ROD, 16, 0.38D, 0.06D);
+                emitBurst(player, dust(0.35F, 0.86F, 1.0F, 1.0F), 10, 0.32D, 0.045D);
                 playPowerSound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 1.35F);
                 cooldown = 70;
             }
             case "shockwave" -> {
-                radialAttack(player, 6.0D, 5.0F, 1.35D, false);
-                emitBurst(player, ParticleTypes.POOF, 22, 1.0D, 0.12D);
-                emitBurst(player, dust(0.18F, 0.78F, 1.0F, 1.35F), 14, 1.0D, 0.035D);
+                radialAttack(player, data.hasAbility("super_strength") ? 14.0D : 11.0D,
+                        data.hasAbility("super_strength") ? 18.0F : 12.0F, 2.45D, false);
+                emitBurst(player, ParticleTypes.POOF, 38, 1.4D, 0.16D);
+                emitNovaRing(player, dust(0.18F, 0.78F, 1.0F, 1.35F), 5.0D, 20);
+                emitNovaRing(player, ParticleTypes.END_ROD, 9.0D, 28);
                 playPowerSound(player, SoundEvents.WARDEN_SONIC_BOOM, 0.8F, 1.15F);
                 cooldown = 160;
             }
             case "teleport" -> {
-                teleportForward(player, 9.0D);
-                emitBurst(player, ParticleTypes.PORTAL, 20, 0.42D, 0.15D);
-                emitBurst(player, ParticleTypes.END_ROD, 8, 0.32D, 0.06D);
+                double teleportRange = data.hasAbility("speedster") || data.hasAbility("flight") ? 24.0D : 16.0D;
+                teleportForward(player, teleportRange);
+                emitBurst(player, ParticleTypes.PORTAL, 32, 0.55D, 0.18D);
+                emitBurst(player, ParticleTypes.END_ROD, 16, 0.42D, 0.08D);
+                emitBurst(player, dust(0.55F, 0.18F, 1.0F, 1.2F), 10, 0.42D, 0.045D);
                 playPowerSound(player, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.0F);
                 cooldown = 180;
             }
@@ -376,9 +382,11 @@ public final class PowerEngine {
                 cooldown = 100;
             }
             case "electric_burst" -> {
-                radialAttack(player, 5.5D, 4.0F, 0.6D, true);
-                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 20, 0.95D, 0.12D);
-                emitBurst(player, dust(0.25F, 0.72F, 1.0F, 1.2F), 10, 0.9D, 0.025D);
+                radialAttack(player, 9.0D, 10.0F, 1.4D, true);
+                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 42, 1.1D, 0.16D);
+                emitNovaRing(player, dust(0.25F, 0.72F, 1.0F, 1.3F), 4.5D, 20);
+                emitNovaRing(player, ParticleTypes.END_ROD, 8.0D, 28);
+                emitBurst(player, dust(0.25F, 0.72F, 1.0F, 1.2F), 18, 1.0D, 0.04D);
                 playPowerSound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8F, 1.1F);
                 cooldown = 140;
             }
@@ -462,8 +470,9 @@ public final class PowerEngine {
             }
             case "sonic_boom" -> {
                 sonicBoom(player);
-                emitLine(player, ParticleTypes.SONIC_BOOM, 16.0D, 8);
-                emitBurst(player, ParticleTypes.POOF, 12, 0.65D, 0.035D);
+                emitLine(player, ParticleTypes.SONIC_BOOM, 28.0D, 16);
+                emitBurst(player, ParticleTypes.POOF, 28, 0.9D, 0.06D);
+                emitNovaRing(player, dust(0.9F, 0.95F, 1.0F, 1.4F), 3.5D, 18);
                 playPowerSound(player, SoundEvents.WARDEN_SONIC_BOOM, 0.85F, 0.8F);
                 cooldown = 160;
             }
@@ -721,13 +730,13 @@ public final class PowerEngine {
         Vec3 direction = player.getLookAngle().normalize();
         Vec3 origin = player.getEyePosition();
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(16.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+                player.getBoundingBox().inflate(28.0D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
             Vec3 offset = target.getBoundingBox().getCenter().subtract(origin);
             double forward = offset.dot(direction);
-            if (forward < 0.0D || forward > 16.0D) continue;
-            if (offset.subtract(direction.scale(forward)).lengthSqr() > 5.0D) continue;
-            target.hurt(player.damageSources().playerAttack(player), 5.0F);
-            target.knockback(1.7D, -direction.x, -direction.z);
+            if (forward < 0.0D || forward > 28.0D) continue;
+            if (offset.subtract(direction.scale(forward)).lengthSqr() > 7.0D) continue;
+            target.hurt(player.damageSources().playerAttack(player), 12.0F);
+            target.knockback(2.4D, -direction.x, -direction.z);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 1));
         }
     }
