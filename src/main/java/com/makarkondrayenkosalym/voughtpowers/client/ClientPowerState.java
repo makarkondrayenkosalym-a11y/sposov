@@ -36,11 +36,6 @@ public final class ClientPowerState {
     }
 
     public static synchronized int maxSelections() {
-        return synced.contains("MaxSelections", Tag.TAG_INT)
-                ? synced.getInt("MaxSelections") : 15;
-    }
-
-    public static synchronized int maxSelections() {
         return synced.contains("MaxSelections", Tag.TAG_INT) ? synced.getInt("MaxSelections") : 15;
     }
 
