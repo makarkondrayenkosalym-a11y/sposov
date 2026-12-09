@@ -9,7 +9,7 @@ import net.minecraft.nbt.Tag;
 
 public final class PowerData {
     private final List<PowerSelection> selections = new ArrayList<>();
-    private int timerTicks = 40 * 20;
+    private int timerTicks = VoughtConfig.INTERVAL_SECONDS.get() * 20;
     private long worldTicks;
     private int choicesMade;
     private int activeAbilityIndex;
