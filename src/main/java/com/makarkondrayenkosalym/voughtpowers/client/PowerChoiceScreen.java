@@ -3,6 +3,7 @@ package com.makarkondrayenkosalym.voughtpowers.client;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerEffect;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerOffer;
 import com.makarkondrayenkosalym.voughtpowers.network.ModNetwork;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -18,6 +19,8 @@ public final class PowerChoiceScreen extends Screen {
     private static final int PANEL_INSET = 16;
 
     private final List<PowerOffer> offers;
+    private final List<Button> choiceButtons = new ArrayList<>();
+    private boolean selectionSubmitted;
     private int panelTop;
     private int cardWidth;
     private int cardHeight;
@@ -32,6 +35,7 @@ public final class PowerChoiceScreen extends Screen {
     @Override
     protected void init() {
         openedAt = System.currentTimeMillis();
+        choiceButtons.clear();
         int count = Math.max(1, offers.size());
         int usableWidth = Math.max(120, width - 32);
         cardWidth = Math.min(224, Math.max(40,
@@ -47,15 +51,26 @@ public final class PowerChoiceScreen extends Screen {
         for (int i = 0; i < offers.size(); i++) {
             final int index = i;
             int x = left + i * (cardWidth + CARD_GAP);
-            addRenderableWidget(Button.builder(Component.literal("ВЫБРАТЬ"), button -> {
+            Button choiceButton = Button.builder(Component.literal("ВЫБРАТЬ"), button -> {
+                if (selectionSubmitted) return;
+                selectionSubmitted = true;
+                for (Button pendingButton : choiceButtons) {
+                    pendingButton.active = false;
+                    pendingButton.setMessage(Component.literal("ОТПРАВКА..."));
+                }
                 ModNetwork.requestChoice(index);
-                minecraft.setScreen(null);
-            }).bounds(x + 7, panelTop + cardHeight + 10, cardWidth - 14, 20).build());
+            }).bounds(x + 7, panelTop + cardHeight + 10, cardWidth - 14, 20).build();
+            choiceButtons.add(choiceButton);
+            addRenderableWidget(choiceButton);
         }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (selectionSubmitted && !ClientPowerState.hasPendingOffers()) {
+            minecraft.setScreen(null);
+            return;
+        }
         renderBackground(graphics);
         graphics.fill(0, 0, width, height, 0xB900080E);
 
@@ -71,8 +86,9 @@ public final class PowerChoiceScreen extends Screen {
 
         graphics.drawCenteredString(font, Component.literal("VOUGHT INTERNATIONAL  /  COMPOUND V"),
                 width / 2, panelTop - 25, 0xFFB8E9F4);
-        graphics.drawCenteredString(font, Component.literal("ВЫБЕРИ СВОЮ СЫВОРОТКУ"),
-                width / 2, panelTop - 11, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, Component.literal(selectionSubmitted
+                        ? "ПОДТВЕРЖДЕНИЕ СЫВОРОТКИ" : "ВЫБЕРИ СВОЮ СЫВОРОТКУ"),
+                width / 2, panelTop - 11, selectionSubmitted ? 0xFFFFC46B : 0xFFFFFFFF);
 
         long elapsed = Math.max(0L, System.currentTimeMillis() - openedAt);
         for (int i = 0; i < offers.size(); i++) {
