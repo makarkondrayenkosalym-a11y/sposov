@@ -36,6 +36,16 @@ public final class PowerArchetype {
 
         if (abilities.contains("regeneration") && abilities.contains("resistance"))
             return "РЕГЕНЕРИРУЮЩИЙ СОЛДАТ";
+        if (abilities.contains("telekinesis") && abilities.contains("gravity_well"))
+            return "ПСИХОКИНЕТИЧЕСКАЯ АНОМАЛИЯ";
+        if (abilities.contains("storm_call") || (abilities.contains("thunder_strike") && abilities.contains("electric_burst")))
+            return "ШТОРМОВОЙ СУБЪЕКТ";
+        if (abilities.contains("poison_cloud") && (abilities.contains("regeneration") || abilities.contains("blood_surge")))
+            return "БИОХИМИЧЕСКИЙ МУТАНТ";
+        if (abilities.contains("phase_shift") && abilities.contains("shadow_step"))
+            return "ФАЗОВЫЙ ФАНТОМ";
+        if (abilities.contains("berserker") && abilities.contains("super_strength"))
+            return "БЕРСЕРК-КЛАСС";
 
         long mobility = abilities.stream().filter(id ->
                 Set.of("flight", "speedster", "dash", "teleport", "jump_boost", "slow_fall").contains(id)).count();
