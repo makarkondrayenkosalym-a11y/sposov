@@ -19,6 +19,7 @@ public final class PowerData {
     private final List<PowerSelection> selections = new ArrayList<>();
     private final List<PowerOffer> pendingOffers = new ArrayList<>();
     private int timerTicks = VoughtConfig.INTERVAL_SECONDS.get() * 20;
+    private int appliedIntervalSeconds = VoughtConfig.INTERVAL_SECONDS.get();
     private int choiceTimerTicks;
     private long worldTicks;
     private int choicesMade;
@@ -50,7 +51,16 @@ public final class PowerData {
     }
 
     public void resetTimer() {
-        timerTicks = Math.max(1, VoughtConfig.INTERVAL_SECONDS.get()) * 20;
+        appliedIntervalSeconds = Math.max(10, VoughtConfig.INTERVAL_SECONDS.get());
+        timerTicks = appliedIntervalSeconds * 20;
+    }
+
+    public void applyConfiguredInterval() {
+        int configured = Math.max(10, VoughtConfig.INTERVAL_SECONDS.get());
+        if (configured != appliedIntervalSeconds) {
+            appliedIntervalSeconds = configured;
+            timerTicks = configured * 20;
+        }
     }
 
     public void setChoiceTimerTicks(int ticks) {
@@ -59,7 +69,10 @@ public final class PowerData {
 
     public void setPendingOffers(List<PowerOffer> offers) {
         pendingOffers.clear();
-        if (offers == null) return;
+        if (offers == null) {
+            choiceTimerTicks = 0;
+            return;
+        }
         for (PowerOffer offer : offers) {
             if (offer == null || pendingOffers.size() >= MAX_PENDING_OFFERS) break;
             pendingOffers.add(offer);
@@ -83,6 +96,7 @@ public final class PowerData {
     public void clear() {
         selections.clear();
         pendingOffers.clear();
+        choiceTimerTicks = 0;
         choicesMade = 0;
         worldTicks = 0L;
         activeAbilityIndex = 0;
@@ -114,6 +128,7 @@ public final class PowerData {
         tag.put("PendingOffers", pendingList);
 
         tag.putInt("TimerTicks", timerTicks);
+        tag.putInt("AppliedIntervalSeconds", appliedIntervalSeconds);
         tag.putInt("ChoiceTimerTicks", choiceTimerTicks);
         tag.putLong("WorldTicks", worldTicks);
         tag.putInt("ChoicesMade", choicesMade);
@@ -138,8 +153,14 @@ public final class PowerData {
         }
 
         int defaultTimer = Math.max(1, VoughtConfig.INTERVAL_SECONDS.get()) * 20;
+        appliedIntervalSeconds = Math.max(10, tag.contains("AppliedIntervalSeconds", Tag.TAG_INT)
+                ? tag.getInt("AppliedIntervalSeconds") : VoughtConfig.INTERVAL_SECONDS.get());
         timerTicks = Math.max(0, Math.min(MAX_TIMER_TICKS,
                 tag.contains("TimerTicks", Tag.TAG_INT) ? tag.getInt("TimerTicks") : defaultTimer));
+        if (appliedIntervalSeconds != VoughtConfig.INTERVAL_SECONDS.get()) {
+            appliedIntervalSeconds = VoughtConfig.INTERVAL_SECONDS.get();
+            if (pendingOffers.isEmpty()) timerTicks = defaultTimer;
+        }
         choiceTimerTicks = pendingOffers.isEmpty() ? 0 : Math.max(0, Math.min(CHOICE_WINDOW_TICKS,
                 tag.contains("ChoiceTimerTicks", Tag.TAG_INT) ? tag.getInt("ChoiceTimerTicks") : CHOICE_WINDOW_TICKS));
         worldTicks = Math.max(0L, tag.getLong("WorldTicks"));
