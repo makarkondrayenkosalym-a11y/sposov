@@ -25,11 +25,12 @@ public final class PowerChoiceScreen extends Screen {
     @Override
     protected void init() {
         int count = Math.max(1, offers.size());
-        cardWidth = Math.min(214, Math.max(80, (width - 54 - (count - 1) * 12) / count));
-        int gap = 12;
+        int gap = 10;
+        int availableWidth = Math.max(180, width - 32);
+        cardWidth = Math.min(224, Math.max(72, (availableWidth - (count - 1) * gap) / count));
         int total = count * cardWidth + (count - 1) * gap;
-        left = (width - total) / 2;
-        panelTop = Math.max(42, height / 2 - 112);
+        left = Math.max(8, (width - total) / 2);
+        panelTop = Math.max(32, Math.min(Math.max(32, height - 260), height / 2 - 112));
 
         for (int i = 0; i < offers.size(); i++) {
             final int index = i;
@@ -54,7 +55,7 @@ public final class PowerChoiceScreen extends Screen {
 
         for (int i = 0; i < offers.size(); i++) {
             PowerOffer offer = offers.get(i);
-            int x = left + i * (cardWidth + 12);
+            int x = left + i * (cardWidth + 10);
             int y = panelTop + 12;
             int color = offer.rarity().color();
             graphics.fill(x, y, x + cardWidth, y + 170, 0xFF202D39);
@@ -113,6 +114,18 @@ public final class PowerChoiceScreen extends Screen {
             case "water_breathing" -> new ItemStack(Items.PUFFERFISH);
             case "resistance" -> new ItemStack(Items.SHIELD);
             case "web_shot" -> new ItemStack(Items.STRING);
+            case "telekinesis" -> new ItemStack(Items.LEAD);
+            case "gravity_well" -> new ItemStack(Items.COMPASS);
+            case "thunder_strike", "storm_call" -> new ItemStack(Items.LIGHTNING_ROD);
+            case "phase_shift", "shadow_step" -> new ItemStack(Items.ENDER_PEARL);
+            case "poison_cloud" -> new ItemStack(Items.SPIDER_EYE);
+            case "earth_spikes" -> new ItemStack(Items.POINTED_DRIPSTONE);
+            case "sonic_boom" -> new ItemStack(Items.GOAT_HORN);
+            case "magnetic_pulse" -> new ItemStack(Items.IRON_INGOT);
+            case "blood_surge" -> new ItemStack(Items.REDSTONE);
+            case "berserker" -> new ItemStack(Items.IRON_AXE);
+            case "glacier_armor" -> new ItemStack(Items.PACKED_ICE);
+            case "predator_sense" -> new ItemStack(Items.SPYGLASS);
             default -> new ItemStack(Items.POTION);
         };
     }
