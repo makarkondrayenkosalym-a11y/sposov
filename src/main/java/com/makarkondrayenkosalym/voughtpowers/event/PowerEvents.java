@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
@@ -117,6 +118,18 @@ public final class PowerEvents {
             var item = event.getItemStack().getItem();
             if (item instanceof ShieldItem && data.hasDrawback("no_shield")) event.setCanceled(true);
             if ((item instanceof BowItem || item instanceof CrossbowItem) && data.hasDrawback("no_bows")) event.setCanceled(true);
+        });
+    }
+
+    @SubscribeEvent
+    public void glacierArmorRetaliation(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        if (!(event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)) return;
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (data.hasAbility("glacier_armor") && attacker.isAlive()) {
+                attacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            }
         });
     }
 
