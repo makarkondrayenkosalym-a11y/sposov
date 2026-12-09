@@ -80,7 +80,7 @@ public final class PowerEngine {
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
         }
-        if (data.hasDrawback("blindness_spasms") && tick % 7200 < 55)
+        if (data.hasDrawback("blindness_spasms") && tick % 6000 < 55)
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 55, 0, true, false, true));
         if (data.hasDrawback("migraine") && tick % 4800 < 65) {
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 65, 0, true, false, true));
