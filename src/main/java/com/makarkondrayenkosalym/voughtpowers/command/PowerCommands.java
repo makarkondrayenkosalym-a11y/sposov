@@ -3,6 +3,7 @@ package com.makarkondrayenkosalym.voughtpowers.command;
 import com.makarkondrayenkosalym.voughtpowers.config.VoughtConfig;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
+import com.makarkondrayenkosalym.voughtpowers.data.PowerArchetype;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerRuntime;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -40,6 +41,7 @@ public final class PowerCommands {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
                         player.sendSystemMessage(Component.literal("§b§lVOUGHT PROFILE §7(" + data.selections().size() + "/15)"));
+                        player.sendSystemMessage(Component.literal("§6Тип субъекта: §f" + PowerArchetype.classify(data.selections())));
                         if (data.selections().isEmpty()) {
                             player.sendSystemMessage(Component.literal("§7Пока нет полученных способностей."));
                         } else {
