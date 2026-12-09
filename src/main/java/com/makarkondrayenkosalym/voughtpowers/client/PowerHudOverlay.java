@@ -26,7 +26,7 @@ public final class PowerHudOverlay {
         int textWidth = Math.max(72, panelWidth - 16);
         var graphics = event.getGuiGraphics();
 
-        graphics.fill(x, y, x + panelWidth, y + 48, 0xA90B141D);
+        graphics.fill(x, y, x + panelWidth, y + 70, 0xA90B141D);
         graphics.fill(x, y, x + panelWidth, y + 2, 0xFF42A9C6);
         graphics.fill(x, y + 2, x + 1, y + 48, 0xFF42A9C6);
 
@@ -46,5 +46,11 @@ public final class PowerHudOverlay {
         graphics.drawString(minecraft.font,
                 Component.literal(minecraft.font.plainSubstrByWidth("Сила: " + ability, textWidth)),
                 x + 8, y + 33, 0xFF9BD3E2, false);
+        graphics.drawString(minecraft.font,
+                Component.literal(minecraft.font.plainSubstrByWidth("Z: " + ClientPowerState.quickAbilityName(0), textWidth)),
+                x + 8, y + 46, 0xFFB4E5F0, false);
+        graphics.drawString(minecraft.font,
+                Component.literal(minecraft.font.plainSubstrByWidth("X: " + ClientPowerState.quickAbilityName(1), textWidth)),
+                x + 8, y + 58, 0xFFB4E5F0, false);
     }
 }
