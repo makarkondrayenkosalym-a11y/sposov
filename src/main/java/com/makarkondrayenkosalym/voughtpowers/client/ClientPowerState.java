@@ -42,6 +42,17 @@ public final class ClientPowerState {
         return synced.getInt("ChoiceTimerTicks");
     }
 
+    public static synchronized boolean hasDrawback(String drawbackId) {
+        ListTag selectionList = synced.getList("Selections", Tag.TAG_COMPOUND);
+        for (int i = 0; i < selectionList.size(); i++) {
+            ListTag effects = selectionList.getCompound(i).getList("Effects", Tag.TAG_COMPOUND);
+            for (int j = 0; j < effects.size(); j++) {
+                if (drawbackId.equals(effects.getCompound(j).getString("Drawback"))) return true;
+            }
+        }
+        return false;
+    }
+
     public static synchronized int activeAbilityIndex() {
         return synced.getInt("ActiveAbilityIndex");
     }
