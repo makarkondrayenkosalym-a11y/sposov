@@ -28,5 +28,11 @@ public final class ClientForgeEvents {
         while (VoughtKeys.ACTIVATE.consumeClick()) {
             if (minecraft.screen == null) ModNetwork.activateCurrent();
         }
+        while (VoughtKeys.ACTIVATE_SLOT_ONE.consumeClick()) {
+            if (minecraft.screen == null) ModNetwork.activateSlot(0);
+        }
+        while (VoughtKeys.ACTIVATE_SLOT_TWO.consumeClick()) {
+            if (minecraft.screen == null) ModNetwork.activateSlot(1);
+        }
     }
 }
