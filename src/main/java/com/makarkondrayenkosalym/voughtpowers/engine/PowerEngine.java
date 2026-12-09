@@ -318,7 +318,7 @@ public final class PowerEngine {
                 cooldown = 300;
             }
             case "time_stop" -> {
-                freezeNearby(player, 13.0D, 90);
+                freezeNearby(player, 13.0D, data.hasAbility("speedster") ? 140 : 90);
                 emitNovaRing(player, dust(0.45F, 0.22F, 0.95F, 1.2F), 5.0D, 26);
                 emitBurst(player, ParticleTypes.REVERSE_PORTAL, 35, 1.2D, 0.02D);
                 playPowerSound(player, SoundEvents.BEACON_ACTIVATE, 0.85F, 0.55F);
@@ -347,10 +347,13 @@ public final class PowerEngine {
                 cooldown = 180;
             }
             case "fire_breath" -> {
-                emitLine(player, ParticleTypes.FLAME, 8.0D, 10);
-                emitBurst(player, ParticleTypes.SMOKE, 8, 0.42D, 0.025D);
-                playPowerSound(player, SoundEvents.BLAZE_SHOOT, 0.8F, 0.9F);
-                coneAttack(player, 8.0D, 5.0F, true, true);
+                boolean phoenixFlame = data.hasAbility("phoenix_core");
+                double range = phoenixFlame ? 15.0D : 9.0D;
+                emitLine(player, ParticleTypes.FLAME, range, phoenixFlame ? 18 : 12);
+                emitLine(player, dust(1.0F, 0.35F, 0.06F, 1.15F), range * 0.86D, 12);
+                emitBurst(player, ParticleTypes.SMOKE, phoenixFlame ? 16 : 9, 0.5D, 0.035D);
+                playPowerSound(player, SoundEvents.BLAZE_SHOOT, 0.95F, phoenixFlame ? 0.72F : 0.9F);
+                coneAttack(player, range, phoenixFlame ? 13.0F : 7.0F, true, true);
                 cooldown = 100;
             }
             case "electric_burst" -> {
