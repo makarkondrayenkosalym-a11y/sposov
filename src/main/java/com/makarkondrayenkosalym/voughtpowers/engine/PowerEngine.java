@@ -6,6 +6,10 @@ import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import java.util.List;
 import java.util.Set;
 import java.util.ArrayList;
+import java.util.UUID;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -24,11 +28,14 @@ import net.minecraft.world.level.block.Blocks;
 
 public final class PowerEngine {
     private static final String COOLDOWNS = "VoughtPowerCooldowns";
+    private static final UUID SPEEDSTER_MODIFIER_ID =
+            UUID.fromString("2d87b448-1fa0-42bc-b53b-41fdc0474e8d");
 
     private PowerEngine() {}
 
     public static void tick(ServerPlayer player, PowerData data) {
         applyFlight(player, data);
+        applySpeedster(player, data);
         applyPassives(player, data);
         applyDrawbacks(player, data);
         tickCooldowns(player, data);
@@ -68,15 +75,24 @@ public final class PowerEngine {
         }
     }
 
+    private static void applySpeedster(ServerPlayer player, PowerData data) {
+        AttributeInstance movement = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement == null) return;
+        if (data.hasAbility("speedster")) {
+            if (!movement.hasModifier(SPEEDSTER_MODIFIER_ID)) {
+                // Base movement speed is multiplied by 30 (1 + 29.0).
+                movement.addTransientModifier(new AttributeModifier(SPEEDSTER_MODIFIER_ID,
+                        "Vought super speed x30", 29.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        } else if (movement.hasModifier(SPEEDSTER_MODIFIER_ID)) {
+            movement.removeModifier(SPEEDSTER_MODIFIER_ID);
+        }
+    }
+
     private static void applyPassives(ServerPlayer player, PowerData data) {
         if (data.hasAbility("super_strength"))
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 4, 9, true, false, true));
-        if (data.hasAbility("speedster")) {
-            // Speed amplifier 149 produces approximately 31x vanilla movement speed.
-            if (!player.hasEffect(MobEffects.MOVEMENT_SPEED) || data.worldTicks() % 20L == 0L) {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 149, true, false, true));
-            }
-        }
+
         if (data.hasAbility("colossus")) {
             player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 4, 3, true, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 4, 1, true, false, true));
