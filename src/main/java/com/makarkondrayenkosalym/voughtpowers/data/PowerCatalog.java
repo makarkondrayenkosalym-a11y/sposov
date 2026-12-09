@@ -10,9 +10,9 @@ import net.minecraft.util.RandomSource;
 public final class PowerCatalog {
     private static final List<PowerOffer> INDIVIDUALS = List.of(
             one("laser_eyes", "Лазерные глаза", "Выпускай мощный луч из глаз. Активируется клавишей способности.", PowerRarity.EPIC, "narcolepsy"),
-            one("flight", "Полёт", "Свободный полёт как у супергероя. Пассивная способность.", PowerRarity.EPIC, "door_lock"),
-            one("super_strength", "Сверхсила", "Увеличенная сила ближнего боя.", PowerRarity.RARE, "no_crafting"),
-            one("speedster", "Сверхскорость", "Постоянно повышенная скорость передвижения.", PowerRarity.RARE, "fall_vulnerability"),
+            one("flight", "Полёт", "Летай в любом направлении примерно в 30 раз быстрее обычной скорости полёта.", PowerRarity.EPIC, "door_lock"),
+            one("super_strength", "Сверхсила", "Удары наносят огромный урон; вместе со сверхскоростью открывается кинетический удар.", PowerRarity.RARE, "no_crafting"),
+            one("speedster", "Сверхскорость", "Двигайся примерно в 30 раз быстрее обычного игрока. Сочетается со сверхсилой.", PowerRarity.RARE, "fall_vulnerability"),
             one("regeneration", "Регенерация", "Постепенно восстанавливай здоровье.", PowerRarity.RARE, "chronic_hunger"),
             one("stone_skin", "Каменная кожа", "Снижение входящего урона.", PowerRarity.RARE, "weak_lungs"),
             one("dash", "Сверхрывок", "Мощный рывок вперёд.", PowerRarity.COMMON, "fragile_bones"),
@@ -26,7 +26,7 @@ public final class PowerCatalog {
             one("sonic_scream", "Звуковой крик", "Оглуши существ мощной звуковой волной.", PowerRarity.RARE, "migraine"),
             one("night_vision", "Ночное зрение", "Постоянное ночное зрение.", PowerRarity.COMMON, "blindness_spasms"),
             one("water_breathing", "Подводное дыхание", "Дыши под водой.", PowerRarity.COMMON, "sunlight_sickness"),
-            one("jump_boost", "Усиленный прыжок", "Прыгай значительно выше.", PowerRarity.COMMON, "fragile_bones"),
+            one("jump_boost", "Усиленный прыжок", "Прыгай на высоту многоэтажного дома; Прыжок титана даёт ещё более мощный рывок вверх.", PowerRarity.COMMON, "fragile_bones"),
             one("haste", "Ускоренная добыча", "Быстрее добывай блоки.", PowerRarity.COMMON, "chronic_hunger"),
             one("resistance", "Повышенная стойкость", "Постоянно получай меньше урона.", PowerRarity.EPIC, "chronic_hunger"),
             one("slow_fall", "Мягкое падение", "Замедленное падение и снижение риска разбиться.", PowerRarity.COMMON, "short_sight"),
