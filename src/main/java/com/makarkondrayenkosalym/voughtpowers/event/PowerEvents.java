@@ -6,6 +6,13 @@ import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerDataProvider;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerRuntime;
 import com.makarkondrayenkosalym.voughtpowers.engine.PowerEngine;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.Vec3;
 import com.makarkondrayenkosalym.voughtpowers.network.ModNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -127,12 +134,45 @@ public final class PowerEvents {
     }
 
     @SubscribeEvent
-    public void glacierArmorRetaliation(LivingHurtEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
-        if (!(event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)) return;
+    public void defensivePassives(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        Entity sourceEntity = event.getSource().getEntity();
+        LivingEntity attacker = null;
+        if (sourceEntity instanceof LivingEntity living) {
+            attacker = living;
+        } else if (sourceEntity instanceof Projectile projectile
+                && projectile.getOwner() instanceof LivingEntity owner) {
+            attacker = owner;
+        }
+        LivingEntity finalAttacker = attacker;
+
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
-            if (data.hasAbility("glacier_armor") && attacker.isAlive()) {
-                attacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+            if (data.hasAbility("kinetic_aegis")) {
+                // Kinetic Aegis protects against every damage source, not only melee hits.
+                event.setAmount(event.getAmount() * 0.60F);
+                if (player.level() instanceof ServerLevel level) {
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                            player.getX(), player.getY() + player.getBbHeight() * 0.55D, player.getZ(),
+                            12, 0.48D, 0.50D, 0.48D, 0.08D);
+                    level.sendParticles(ParticleTypes.CRIT,
+                            player.getX(), player.getY() + player.getBbHeight() * 0.55D, player.getZ(),
+                            7, 0.40D, 0.42D, 0.40D, 0.035D);
+                    level.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK,
+                            SoundSource.PLAYERS, 0.65F, 1.45F);
+                }
+                if (finalAttacker != null && finalAttacker.isAlive() && finalAttacker != player) {
+                    Vec3 away = finalAttacker.position().subtract(player.position());
+                    if (away.lengthSqr() > 0.0001D) {
+                        finalAttacker.setDeltaMovement(finalAttacker.getDeltaMovement()
+                                .add(away.normalize().scale(0.9D)).add(0.0D, 0.28D, 0.0D));
+                        finalAttacker.hurtMarked = true;
+                    }
+                }
+            }
+
+            if (data.hasAbility("glacier_armor") && finalAttacker != null && finalAttacker.isAlive()) {
+                finalAttacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             }
         });
