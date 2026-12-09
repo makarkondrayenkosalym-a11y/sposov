@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 import com.makarkondrayenkosalym.voughtpowers.network.ModNetwork;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -134,6 +136,34 @@ public final class PowerEvents {
     }
 
     @SubscribeEvent
+    public void superStrengthDamage(LivingHurtEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
+        attacker.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (!data.hasAbility("super_strength")) return;
+            float multiplier = 2.0F;
+            // Speed + strength converts the hit into a kinetic strike.
+            if (data.hasAbility("speedster")) multiplier *= 1.5F;
+            if (data.hasAbility("colossus")) multiplier *= 1.25F;
+            event.setAmount(event.getAmount() * multiplier);
+        });
+    }
+
+    @SubscribeEvent
+    public void timeStopTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide) return;
+        long until = entity.getPersistentData().getLong("VoughtTimeStopUntil");
+        if (until <= 0L) return;
+        if (entity.level().getGameTime() <= until) {
+            entity.setDeltaMovement(Vec3.ZERO);
+            entity.hurtMarked = true;
+            if (entity instanceof Mob mob) mob.getNavigation().stop();
+        } else {
+            entity.getPersistentData().remove("VoughtTimeStopUntil");
+        }
+    }
+
+    @SubscribeEvent
     public void defensivePassives(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
@@ -148,9 +178,13 @@ public final class PowerEvents {
         LivingEntity finalAttacker = attacker;
 
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            if (data.hasAbility("colossus")) {
+                event.setAmount(event.getAmount() * 0.80F);
+            }
             if (data.hasAbility("kinetic_aegis")) {
                 // Kinetic Aegis protects against every damage source, not only melee hits.
                 event.setAmount(event.getAmount() * 0.60F);
+                if (data.hasAbility("regeneration")) player.heal(1.0F);
                 if (player.level() instanceof ServerLevel level) {
                     level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                             player.getX(), player.getY() + player.getBbHeight() * 0.55D, player.getZ(),
