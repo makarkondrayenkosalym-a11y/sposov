@@ -1,5 +1,6 @@
 package com.makarkondrayenkosalym.voughtpowers.engine;
 
+import com.makarkondrayenkosalym.voughtpowers.config.VoughtConfig;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import java.util.List;
@@ -69,8 +70,12 @@ public final class PowerEngine {
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 3, 0, true, false, true));
         if (data.hasAbility("jump_boost"))
             player.addEffect(new MobEffectInstance(MobEffects.JUMP, 3, 1, true, false, true));
-        if (data.hasAbility("haste"))
-            player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 3, 1, true, false, true));
+        if (data.hasAbility("haste")) {
+            int refreshTicks = VoughtConfig.HASTE_REFRESH_TICKS.get();
+            if (!player.hasEffect(MobEffects.DIG_SPEED) || data.worldTicks() % refreshTicks == 0L) {
+                refreshHasteEffect(player);
+            }
+        }
         if (data.hasAbility("slow_fall"))
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 3, 0, true, false, true));
         // One small aura pulse every 12 ticks, with only one visual chosen per player.
@@ -84,6 +89,18 @@ public final class PowerEngine {
             else if (data.hasAbility("flight") && player.getAbilities().flying)
                 emitBurst(player, ParticleTypes.CLOUD, 2, 0.25D, -0.01D);
         }
+    }
+
+    private static void refreshHasteEffect(ServerPlayer player) {
+        int refreshTicks = VoughtConfig.HASTE_REFRESH_TICKS.get();
+        // Keep the effect active between refreshes without re-sending a potion update every tick.
+        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, refreshTicks + 40,
+                1, true, false, true));
+    }
+
+    /** Immediately applies the current Haste refresh settings after an admin changes them. */
+    public static void refreshHasteNow(ServerPlayer player, PowerData data) {
+        if (data.hasAbility("haste")) refreshHasteEffect(player);
     }
 
     private static void applyDrawbacks(ServerPlayer player, PowerData data) {
