@@ -15,5 +15,7 @@ public final class ClientModEvents {
         event.register(VoughtKeys.PROFILE);
         event.register(VoughtKeys.NEXT_POWER);
         event.register(VoughtKeys.ACTIVATE);
+        event.register(VoughtKeys.ACTIVATE_SLOT_ONE);
+        event.register(VoughtKeys.ACTIVATE_SLOT_TWO);
     }
 }
