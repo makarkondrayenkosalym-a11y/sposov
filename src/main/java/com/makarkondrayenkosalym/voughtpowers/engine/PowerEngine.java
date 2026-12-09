@@ -79,12 +79,12 @@ public final class PowerEngine {
         AttributeInstance movement = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (movement == null) return;
         if (data.hasAbility("speedster")) {
-            if (!movement.hasModifier(SPEEDSTER_MODIFIER_ID)) {
+            if (movement.getModifier(SPEEDSTER_MODIFIER_ID) == null) {
                 // Base movement speed is multiplied by 30 (1 + 29.0).
                 movement.addTransientModifier(new AttributeModifier(SPEEDSTER_MODIFIER_ID,
                         "Vought super speed x30", 29.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
             }
-        } else if (movement.hasModifier(SPEEDSTER_MODIFIER_ID)) {
+        } else if (movement.getModifier(SPEEDSTER_MODIFIER_ID) != null) {
             movement.removeModifier(SPEEDSTER_MODIFIER_ID);
         }
     }
