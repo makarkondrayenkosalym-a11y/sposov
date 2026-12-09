@@ -59,7 +59,8 @@ public final class PowerCommands {
                                     + "§b/powers interval §7или §b/powers timer §7— показать интервал; "
                                     + "§b/powers interval <10-3600> §7— изменить интервал выбора в секундах (OP); "
                                     + "§b/powers hasteinterval <5-200> §7— частота обновления Спешки в тиках (OP); "
-                                    + "§b/powers debuffs <on|off|toggle> §7— включить или отключить дебаффы (OP)."), false);
+                                    + "§b/powers debuffs <on|off|toggle> §7— включить или отключить дебаффы (OP); "
+                                    + "§7Клавиши: G — переключить силу, R — активировать выбранную, Z/X — быстрые слоты."), false);
                     return 1;
                 })));
     }
