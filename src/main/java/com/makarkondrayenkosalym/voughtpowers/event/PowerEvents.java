@@ -13,6 +13,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.level.block.CraftingTableBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -105,7 +106,7 @@ public final class PowerEvents {
     public void damageTaken(LivingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
-            if (event.getSource().isFall() && (data.hasDrawback("fall_vulnerability") || data.hasDrawback("fragile_bones")))
+            if (event.getSource().is(DamageTypeTags.IS_FALL) && (data.hasDrawback("fall_vulnerability") || data.hasDrawback("fragile_bones")))
                 event.setAmount(event.getAmount() * 2.0F);
             if (data.hasDrawback("fragile_body"))
                 event.setAmount(event.getAmount() * 1.35F);
