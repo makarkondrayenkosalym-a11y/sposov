@@ -27,7 +27,7 @@ public final class PowerCatalog {
             one("night_vision", "Ночное зрение", "Постоянное ночное зрение.", PowerRarity.COMMON, "blindness_spasms"),
             one("water_breathing", "Подводное дыхание", "Дыши под водой.", PowerRarity.COMMON, "sunlight_sickness"),
             one("jump_boost", "Усиленный прыжок", "Прыгай значительно выше.", PowerRarity.COMMON, "fragile_bones"),
-            one("haste", "Ускоренная добыча", "Быстрее добывай блоки.", PowerRarity.COMMON, "slow_mining"),
+            one("haste", "Ускоренная добыча", "Быстрее добывай блоки.", PowerRarity.COMMON, "chronic_hunger"),
             one("resistance", "Повышенная стойкость", "Постоянно получай меньше урона.", PowerRarity.EPIC, "chronic_hunger"),
             one("slow_fall", "Мягкое падение", "Замедленное падение и снижение риска разбиться.", PowerRarity.COMMON, "short_sight"),
             one("web_shot", "Паутинный выстрел", "Замедли цель плотной энергетической паутиной.", PowerRarity.RARE, "no_bows"),
