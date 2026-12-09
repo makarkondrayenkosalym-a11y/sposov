@@ -90,7 +90,7 @@ public final class PowerData {
         selections.add(selection);
         choicesMade++;
         activeAbilityIndex = 0;
-        while (selections.size() > VoughtConfig.MAX_SELECTIONS.get()) selections.remove(0);
+        trimToConfiguredLimit();
     }
 
     public void clear() {
@@ -101,6 +101,14 @@ public final class PowerData {
         worldTicks = 0L;
         activeAbilityIndex = 0;
         resetTimer();
+    }
+
+    /** Keeps newest selections when the configured cap is lowered; 0 means unlimited. */
+    public void trimToConfiguredLimit() {
+        int limit = VoughtConfig.MAX_SELECTIONS.get();
+        if (limit <= 0) return;
+        while (selections.size() > limit) selections.remove(0);
+        activeAbilityIndex = Math.max(0, activeAbilityIndex);
     }
 
     public boolean hasAbility(String id) {
@@ -135,6 +143,7 @@ public final class PowerData {
         tag.putInt("ChoicesMade", choicesMade);
         tag.putInt("ActiveAbilityIndex", activeAbilityIndex);
         tag.putBoolean("DebuffsEnabled", VoughtConfig.DEBUFFS_ENABLED.get());
+        tag.putInt("MaxSelections", VoughtConfig.MAX_SELECTIONS.get());
         tag.putInt("DataVersion", 4);
         return tag;
     }
@@ -146,7 +155,7 @@ public final class PowerData {
         ListTag selectionList = tag.getList("Selections", Tag.TAG_COMPOUND);
         for (int i = 0; i < selectionList.size(); i++) {
             selections.add(PowerSelection.load(selectionList.getCompound(i)));
-            while (selections.size() > VoughtConfig.MAX_SELECTIONS.get()) selections.remove(0);
+            trimToConfiguredLimit();
         }
 
         ListTag pendingList = tag.getList("PendingOffers", Tag.TAG_COMPOUND);
