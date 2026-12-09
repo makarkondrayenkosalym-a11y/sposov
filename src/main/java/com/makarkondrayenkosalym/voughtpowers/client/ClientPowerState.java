@@ -43,6 +43,8 @@ public final class ClientPowerState {
     }
 
     public static synchronized boolean hasDrawback(String drawbackId) {
+        // Old sync packets without this flag retain the original enabled behaviour.
+        if (synced.contains("DebuffsEnabled", Tag.TAG_BYTE) && !synced.getBoolean("DebuffsEnabled")) return false;
         ListTag selectionList = synced.getList("Selections", Tag.TAG_COMPOUND);
         for (int i = 0; i < selectionList.size(); i++) {
             ListTag effects = selectionList.getCompound(i).getList("Effects", Tag.TAG_COMPOUND);
