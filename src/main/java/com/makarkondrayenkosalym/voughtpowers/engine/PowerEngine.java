@@ -73,6 +73,10 @@ public final class PowerEngine {
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, true, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 4, true, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false, true));
+            player.setSprinting(false);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.hurtMarked = true;
         }
         if (data.hasDrawback("blindness_spasms") && tick % 7200 < 55)
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 55, 0, true, false, true));
