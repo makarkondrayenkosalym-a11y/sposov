@@ -27,6 +27,7 @@ public final class PowerCommands {
                                 .executes(context -> {
                                     int seconds = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "seconds");
                                     VoughtConfig.INTERVAL_SECONDS.set(seconds);
+                                    VoughtConfig.INTERVAL_SECONDS.save();
                                     for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
                                         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(PowerData::resetTimer);
                                     }
