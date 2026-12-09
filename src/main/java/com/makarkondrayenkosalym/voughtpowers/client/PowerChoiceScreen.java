@@ -23,7 +23,7 @@ public final class PowerChoiceScreen extends Screen {
     @Override
     protected void init() {
         int count = Math.max(1, offers.size());
-        cardWidth = Math.min(214, Math.max(112, (width - 54 - (count - 1) * 12) / count));
+        cardWidth = Math.min(214, Math.max(80, (width - 54 - (count - 1) * 12) / count));
         int gap = 12;
         int total = count * cardWidth + (count - 1) * gap;
         left = (width - total) / 2;
@@ -43,7 +43,7 @@ public final class PowerChoiceScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.fill(0, 0, width, height, 0xB900080E);
-        int panelWidth = Math.min(width - 20, offers.size() * (cardWidth + 12) + 32);
+        int panelWidth = Math.min(width - 20, offers.size() * cardWidth + (offers.size() - 1) * 12 + 32);
         int panelLeft = (width - panelWidth) / 2;
         graphics.fill(panelLeft, panelTop - 34, panelLeft + panelWidth, panelTop + 226, 0xF0111C26);
         graphics.fill(panelLeft, panelTop - 34, panelLeft + panelWidth, panelTop - 31, 0xFF42A9C6);
@@ -75,8 +75,8 @@ public final class PowerChoiceScreen extends Screen {
             }
 
             graphics.fill(x + 8, y + 116, x + cardWidth - 8, y + 117, 0xFF435463);
-            graphics.drawString(font, Component.literal(offer.bundle() ? "СОСТАВ КОМПЛЕКТА" : "ПОБОЧНЫЙ ЭФФЕКТ"), x + 9, y + 122, 0xFF9FC7D4, false);
-            int effectY = y + 136;
+            graphics.drawString(font, Component.literal(offer.bundle() ? "СОСТАВ / ПОБОЧНЫЕ ЭФФЕКТЫ" : "СПОСОБНОСТЬ / НЕДОСТАТОК"), x + 9, y + 120, 0xFF9FC7D4, false);
+            int effectY = y + 133;
             for (PowerEffect effect : offer.effects()) {
                 String line = "• " + pretty(effect.abilityId()) + " / " + pretty(effect.drawbackId());
                 graphics.drawString(font, Component.literal(line), x + 9, effectY, 0xFFE9D7B5, false);
