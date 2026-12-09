@@ -88,6 +88,10 @@ public final class PowerEvents {
                 event.setCanceled(true);
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: ты не можешь открывать двери."), true);
             }
+            if (data.hasDrawback("no_container") && event.getLevel().getBlockState(event.getPos()).hasBlockEntity()) {
+                event.setCanceled(true);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cПобочный эффект: взаимодействие с хранилищами и механизмами заблокировано."), true);
+            }
         });
     }
 
@@ -121,6 +125,8 @@ public final class PowerEvents {
                 event.setAmount(event.getAmount() * 2.0F);
             if (data.hasDrawback("fragile_body"))
                 event.setAmount(event.getAmount() * 1.35F);
+            if (data.hasDrawback("fire_vulnerability") && event.getSource().is(DamageTypeTags.IS_FIRE))
+                event.setAmount(event.getAmount() * 1.75F);
         });
     }
 
