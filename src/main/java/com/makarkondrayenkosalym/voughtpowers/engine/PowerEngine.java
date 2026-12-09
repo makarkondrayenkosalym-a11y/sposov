@@ -3,6 +3,8 @@ package com.makarkondrayenkosalym.voughtpowers.engine;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import java.util.List;
+import java.util.Set;
+import java.util.ArrayList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -110,17 +112,43 @@ public final class PowerEngine {
         player.getPersistentData().put(COOLDOWNS, cooldowns);
     }
 
+    private static final Set<String> ACTIVE_ABILITIES = Set.of("laser_eyes", "dash", "shockwave", "teleport",
+            "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot");
+
+    private static List<String> activeAbilities(PowerData data) {
+        List<String> result = new ArrayList<>();
+        for (var selection : data.selections()) {
+            for (var effect : selection.effects()) {
+                String id = effect.abilityId();
+                if (ACTIVE_ABILITIES.contains(id) && !result.contains(id)) result.add(id);
+            }
+        }
+        return result;
+    }
+
+    public static void cycleActive(ServerPlayer player) {
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            List<String> active = activeAbilities(data);
+            if (active.isEmpty()) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Нет активных способностей для переключения."));
+                return;
+            }
+            int next = (data.activeAbilityIndex() + 1) % active.size();
+            data.setActiveAbilityIndex(next);
+            com.makarkondrayenkosalym.voughtpowers.network.ModNetwork.sync(player, data.serializeNBT());
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§b[VOUGHT] §fВыбрана способность: §e" + active.get(next)));
+        });
+    }
+
     public static void activateCurrent(ServerPlayer player) {
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
-            String[] active = {"laser_eyes", "dash", "shockwave", "teleport", "fire_breath",
-                    "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot"};
-            for (String id : active) {
-                if (data.hasAbility(id)) {
-                    activate(player, data, id);
-                    return;
-                }
+            List<String> active = activeAbilities(data);
+            if (active.isEmpty()) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Нет доступных активных способностей."));
+                return;
             }
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Нет доступных активных способностей."));
+            int selected = Math.floorMod(data.activeAbilityIndex(), active.size());
+            activate(player, data, active.get(selected));
         });
     }
 
