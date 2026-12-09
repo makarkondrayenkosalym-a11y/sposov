@@ -45,10 +45,18 @@ public final class PowerCommands {
                         if (data.selections().isEmpty()) {
                             player.sendSystemMessage(Component.literal("§7Пока нет полученных способностей."));
                         } else {
-                            for (int i = 0; i < data.selections().size(); i++) {
+                            int shown = Math.min(12, data.selections().size());
+                            for (int i = 0; i < shown; i++) {
                                 var selection = data.selections().get(i);
                                 player.sendSystemMessage(Component.literal("§7" + (i + 1) + ". §f" + selection.title()
                                         + " §8[" + selection.rarity().displayName() + "]"));
+                            }
+                            if (data.selections().size() > shown) {
+                                player.sendSystemMessage(Component.literal("§7И ещё "
+                                        + (data.selections().size() - shown)
+                                        + " сил. Нажми §fV§7, чтобы открыть категории и страницы досье."));
+                            } else {
+                                player.sendSystemMessage(Component.literal("§7Нажми §fV§7, чтобы открыть досье."));
                             }
                         }
                     });
