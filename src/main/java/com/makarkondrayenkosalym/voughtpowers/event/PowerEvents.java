@@ -1,5 +1,6 @@
 package com.makarkondrayenkosalym.voughtpowers.event;
 
+import com.makarkondrayenkosalym.voughtpowers.client.ClientPowerState;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerDataProvider;
@@ -153,9 +154,17 @@ public final class PowerEvents {
     @SubscribeEvent
     public void breakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide) return;
+        // BreakSpeed is queried on both the client and the server. Apply the same
+        // drawback multiplier on both sides so the client never predicts a break
+        // earlier than the server will accept it (which causes delayed block drops).
+        if (player.level().isClientSide) {
+            if (ClientPowerState.hasDrawback("slow_mining")) {
+                event.setNewSpeed(event.getNewSpeed() * 0.80F);
+            }
+            return;
+        }
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
-            if (data.hasDrawback("slow_mining")) event.setNewSpeed(event.getNewSpeed() * 0.45F);
+            if (data.hasDrawback("slow_mining")) event.setNewSpeed(event.getNewSpeed() * 0.80F);
         });
     }
 
