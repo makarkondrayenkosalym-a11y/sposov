@@ -78,8 +78,8 @@ public final class PowerChoiceScreen extends Screen {
             graphics.drawString(font, Component.literal(offer.bundle() ? "СОСТАВ / ПОБОЧНЫЕ ЭФФЕКТЫ" : "СПОСОБНОСТЬ / НЕДОСТАТОК"), x + 9, y + 120, 0xFF9FC7D4, false);
             int effectY = y + 133;
             for (PowerEffect effect : offer.effects()) {
-                String line = "• " + PowerText.ability(effect.abilityId()) + " / − " + PowerText.drawback(effect.drawbackId());
-                graphics.drawString(font, Component.literal(line), x + 9, effectY, 0xFFE9D7B5, false);
+                String line = PowerText.shortAbility(effect.abilityId()) + "  •  − " + PowerText.shortDrawback(effect.drawbackId());
+                graphics.drawString(font, Component.literal(font.plainSubstrByWidth(line, cardWidth - 18)), x + 9, effectY, 0xFFE9D7B5, false);
                 effectY += 9;
                 if (effectY > y + 168) break;
             }
