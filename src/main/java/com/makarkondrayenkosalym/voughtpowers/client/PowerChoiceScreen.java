@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class PowerChoiceScreen extends Screen {
     private final List<PowerOffer> offers;
@@ -60,14 +62,15 @@ public final class PowerChoiceScreen extends Screen {
             graphics.fill(x + 1, y + 4, x + 2, y + 169, color);
             graphics.drawCenteredString(font, Component.literal(offer.rarity().displayName()), x + cardWidth / 2, y + 10, color);
 
-            int titleY = y + 27;
+            graphics.renderItem(iconFor(offer), x + cardWidth / 2 - 8, y + 23);
+            int titleY = y + 42;
             for (var line : font.split(Component.literal(offer.title()), cardWidth - 18)) {
                 graphics.drawCenteredString(font, line, x + cardWidth / 2, titleY, 0xFFFFFFFF);
-                titleY += 11;
-                if (titleY > y + 54) break;
+                titleY += 10;
+                if (titleY > y + 64) break;
             }
 
-            int descY = y + 60;
+            int descY = y + 68;
             for (var line : font.split(Component.literal(offer.description()), cardWidth - 18)) {
                 if (descY > y + 109) break;
                 graphics.drawString(font, line, x + 9, descY, 0xFFCED8E0, false);
@@ -86,6 +89,30 @@ public final class PowerChoiceScreen extends Screen {
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private static ItemStack iconFor(PowerOffer offer) {
+        if (offer.bundle()) return new ItemStack(Items.NETHER_STAR);
+        if (offer.effects().isEmpty()) return new ItemStack(Items.POTION);
+        return switch (offer.effects().get(0).abilityId()) {
+            case "laser_eyes", "fire_breath" -> new ItemStack(Items.BLAZE_POWDER);
+            case "flight", "slow_fall" -> new ItemStack(Items.FEATHER);
+            case "super_strength", "stone_skin" -> new ItemStack(Items.IRON_INGOT);
+            case "speedster", "haste" -> new ItemStack(Items.SUGAR);
+            case "regeneration", "heal_pulse" -> new ItemStack(Items.GOLDEN_APPLE);
+            case "dash", "jump_boost" -> new ItemStack(Items.RABBIT_FOOT);
+            case "shockwave" -> new ItemStack(Items.TNT);
+            case "teleport" -> new ItemStack(Items.ENDER_PEARL);
+            case "electric_burst" -> new ItemStack(Items.LIGHTNING_ROD);
+            case "ice_burst" -> new ItemStack(Items.SNOWBALL);
+            case "invisibility" -> new ItemStack(Items.GLASS_BOTTLE);
+            case "sonic_scream" -> new ItemStack(Items.GOAT_HORN);
+            case "night_vision" -> new ItemStack(Items.GOLDEN_CARROT);
+            case "water_breathing" -> new ItemStack(Items.PUFFERFISH);
+            case "resistance" -> new ItemStack(Items.SHIELD);
+            case "web_shot" -> new ItemStack(Items.STRING);
+            default -> new ItemStack(Items.POTION);
+        };
     }
 
     private static String pretty(String id) {
