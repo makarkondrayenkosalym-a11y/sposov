@@ -28,6 +28,8 @@ public final class PowerIcons {
             case "laser_eyes", "fire_breath" -> new ItemStack(Items.BLAZE_POWDER);
             case "flight", "slow_fall" -> new ItemStack(Items.FEATHER);
             case "super_strength", "stone_skin" -> new ItemStack(Items.IRON_INGOT);
+            case "kinetic_aegis" -> new ItemStack(Items.SHIELD);
+            case "super_punch" -> new ItemStack(Items.NETHERITE_INGOT);
             case "speedster", "haste" -> new ItemStack(Items.SUGAR);
             case "regeneration", "heal_pulse", "blood_surge" -> new ItemStack(Items.GOLDEN_APPLE);
             case "dash", "jump_boost" -> new ItemStack(Items.RABBIT_FOOT);
