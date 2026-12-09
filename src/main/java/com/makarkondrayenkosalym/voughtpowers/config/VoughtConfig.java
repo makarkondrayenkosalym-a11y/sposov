@@ -15,7 +15,7 @@ public final class VoughtConfig {
         BUILDER.push("selection");
         INTERVAL_SECONDS = BUILDER
                 .comment("Seconds between personal power selections. Can also be changed with /powers interval.")
-                .defineInRange("intervalSeconds", 40, 10, 3600);
+                .defineInRange("intervalSeconds", 60, 10, 3600);
         KIT_CHANCE = BUILDER
                 .comment("Chance that a choice slot contains a rare hero package.")
                 .defineInRange("kitChance", 0.28D, 0.0D, 1.0D);
