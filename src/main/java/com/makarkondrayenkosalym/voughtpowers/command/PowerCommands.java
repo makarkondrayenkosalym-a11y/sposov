@@ -24,6 +24,7 @@ public final class PowerCommands {
                 .then(intervalCommand("timer"))
                 .then(hasteIntervalCommand())
                 .then(debuffsCommand())
+                .then(limitCommand())
                 .then(Commands.literal("open")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> {
@@ -39,7 +40,7 @@ public final class PowerCommands {
                 .then(Commands.literal("list").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
-                        player.sendSystemMessage(Component.literal("§b§lVOUGHT PROFILE §7(" + data.selections().size() + "/15)"));
+                        player.sendSystemMessage(Component.literal("§b§lVOUGHT PROFILE §7(" + data.selections().size() + "/" + (VoughtConfig.MAX_SELECTIONS.get() == 0 ? "∞" : VoughtConfig.MAX_SELECTIONS.get()) + ")"));
                         player.sendSystemMessage(Component.literal("§6Тип субъекта: §f" + PowerArchetype.classify(data.selections())));
                         if (data.selections().isEmpty()) {
                             player.sendSystemMessage(Component.literal("§7Пока нет полученных способностей."));
@@ -60,6 +61,7 @@ public final class PowerCommands {
                                     + "§b/powers interval <10-3600> §7— изменить интервал выбора в секундах (OP); "
                                     + "§b/powers hasteinterval <5-200> §7— частота обновления Спешки в тиках (OP); "
                                     + "§b/powers debuffs <on|off|toggle> §7— включить или отключить дебаффы (OP); "
+                                    + "§b/powers limit <0-500> §7— изменить лимит способностей, 0 = без лимита (OP); "
                                     + "§7Клавиши: G — переключить силу, R — активировать выбранную, Z/X — быстрые слоты."), false);
                     return 1;
                 })));
@@ -92,6 +94,35 @@ public final class PowerCommands {
                 "§b[VOUGHT] Дебаффы " + (enabled ? "§aвключены" : "§cотключены")
                         + "§7 для всех игроков. Настройка сохранена."), true);
         return 1;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> limitCommand() {
+        return Commands.literal("limit")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> {
+                    int limit = VoughtConfig.MAX_SELECTIONS.get();
+                    context.getSource().sendSuccess(() -> Component.literal(
+                            "§b[VOUGHT] Лимит способностей: " + (limit == 0 ? "§aБЕЗ ОГРАНИЧЕНИЯ" : "§e" + limit)
+                                    + "§7. Изменить: /powers limit <0-500> (0 = без лимита)."), false);
+                    return 1;
+                })
+                .then(Commands.argument("amount", IntegerArgumentType.integer(0, 500))
+                        .executes(context -> {
+                            int amount = IntegerArgumentType.getInteger(context, "amount");
+                            VoughtConfig.MAX_SELECTIONS.set(amount);
+                            VoughtConfig.MAX_SELECTIONS.save();
+                            for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
+                                player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+                                    data.trimToConfiguredLimit();
+                                    ModNetwork.sync(player, data.serializeNBT());
+                                });
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal(
+                                    "§b[VOUGHT] Лимит способностей установлен: "
+                                            + (amount == 0 ? "§aБЕЗ ОГРАНИЧЕНИЯ" : "§e" + amount)
+                                            + "§7. Настройка применена и сохранена."), true);
+                            return 1;
+                        }));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> hasteIntervalCommand() {
