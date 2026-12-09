@@ -22,6 +22,9 @@ public final class ClientForgeEvents {
             if (!(minecraft.screen instanceof PowerChoiceScreen))
                 minecraft.setScreen(new PowerProfileScreen());
         }
+        while (VoughtKeys.NEXT_POWER.consumeClick()) {
+            if (minecraft.screen == null) ModNetwork.cyclePower();
+        }
         while (VoughtKeys.ACTIVATE.consumeClick()) {
             if (minecraft.screen == null) ModNetwork.activateCurrent();
         }
