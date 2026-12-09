@@ -189,7 +189,7 @@ public final class PowerCatalog {
                             .filter(o -> !used.contains(o.id()) && !usedAbilities.contains(o.id())).toList();
                 }
                 if (available.isEmpty()) available = INDIVIDUALS;
-                chosen = pickWeighted(available, random);
+                chosen = pickWeighted(available, random, data.choicesMade());
             }
             used.add(chosen.id());
             chosen.effects().forEach(effect -> usedAbilities.add(effect.abilityId()));
@@ -198,11 +198,16 @@ public final class PowerCatalog {
         return result;
     }
 
-    private static PowerOffer pickWeighted(List<PowerOffer> pool, RandomSource random) {
+    private static PowerOffer pickWeighted(List<PowerOffer> pool, RandomSource random, int choicesMade) {
+        // The compound slowly stabilizes: later serum doses increasingly produce epic and legendary mutations.
+        double progression = Math.min(1.0D, Math.max(0, choicesMade) / 25.0D);
+        int commonEnd = (int) Math.round(54.0D - 24.0D * progression);
+        int rareEnd = (int) Math.round(84.0D - 10.0D * progression);
+        int epicEnd = (int) Math.round(98.0D - 4.0D * progression);
         int roll = random.nextInt(100);
-        PowerRarity wanted = roll < 54 ? PowerRarity.COMMON
-                : roll < 84 ? PowerRarity.RARE
-                : roll < 98 ? PowerRarity.EPIC : PowerRarity.LEGENDARY;
+        PowerRarity wanted = roll < commonEnd ? PowerRarity.COMMON
+                : roll < rareEnd ? PowerRarity.RARE
+                : roll < epicEnd ? PowerRarity.EPIC : PowerRarity.LEGENDARY;
         List<PowerOffer> matching = pool.stream().filter(o -> o.rarity() == wanted).toList();
         if (matching.isEmpty()) matching = pool;
         return matching.get(random.nextInt(matching.size()));
