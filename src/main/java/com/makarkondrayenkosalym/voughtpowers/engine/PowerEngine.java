@@ -71,9 +71,12 @@ public final class PowerEngine {
     private static void applyPassives(ServerPlayer player, PowerData data) {
         if (data.hasAbility("super_strength"))
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 4, 9, true, false, true));
-        if (data.hasAbility("speedster"))
+        if (data.hasAbility("speedster")) {
             // Speed amplifier 149 produces approximately 31x vanilla movement speed.
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 4, 149, true, false, true));
+            if (!player.hasEffect(MobEffects.MOVEMENT_SPEED) || data.worldTicks() % 20L == 0L) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 149, true, false, true));
+            }
+        }
         if (data.hasAbility("colossus")) {
             player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 4, 3, true, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 4, 1, true, false, true));
