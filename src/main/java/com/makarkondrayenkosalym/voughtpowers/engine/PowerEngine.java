@@ -45,26 +45,26 @@ public final class PowerEngine {
 
     private static void applyPassives(ServerPlayer player, PowerData data) {
         if (data.hasAbility("super_strength"))
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 3, 1, true, false, true));
         if (data.hasAbility("speedster"))
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 3, 1, true, false, true));
         if (data.hasAbility("regeneration"))
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 45, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 3, 0, true, false, true));
         if (data.hasAbility("stone_skin") || data.hasAbility("resistance"))
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 45,
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 3,
                     data.hasAbility("resistance") ? 1 : 0, true, false, true));
         if (data.hasAbility("night_vision") || data.hasAbility("predator_sense"))
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 3, 0, true, false, true));
         if (data.hasAbility("glacier_armor"))
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 3, 1, true, false, true));
         if (data.hasAbility("water_breathing"))
-            player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 45, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 3, 0, true, false, true));
         if (data.hasAbility("jump_boost"))
-            player.addEffect(new MobEffectInstance(MobEffects.JUMP, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP, 3, 1, true, false, true));
         if (data.hasAbility("haste"))
-            player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 3, 1, true, false, true));
         if (data.hasAbility("slow_fall"))
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 45, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 3, 0, true, false, true));
     }
 
     private static void applyDrawbacks(ServerPlayer player, PowerData data) {
@@ -72,46 +72,46 @@ public final class PowerEngine {
         if (data.hasDrawback("chronic_hunger") && tick % 20 == 0)
             player.getFoodData().addExhaustion(0.12F);
         if (data.hasDrawback("narcolepsy") && tick % 6000 < 80) {
-            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 4, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 3, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 4, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 3, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 3, 0, true, false, true));
             player.setSprinting(false);
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
         }
         if (data.hasDrawback("blindness_spasms") && tick % 6000 < 55)
-            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 55, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 3, 0, true, false, true));
         if (data.hasDrawback("migraine") && tick % 4800 < 65) {
-            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 65, 0, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 65, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 3, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 3, 0, true, false, true));
         }
         if (data.hasDrawback("short_sight") && tick % 3600 < 45)
-            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 3, 0, true, false, true));
         if (data.hasDrawback("weak_lungs") && player.isUnderWater() && tick % 40 == 0)
             player.hurt(player.damageSources().drown(), 1.0F);
         if (data.hasDrawback("water_weakness") && player.isInWater()) {
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 3, 1, true, false, true));
             if (tick % 80 == 0) player.hurt(player.damageSources().drown(), 1.0F);
         }
         if (data.hasDrawback("sunlight_sickness") && player.level().isDay()
                 && player.level().canSeeSky(player.blockPosition()) && tick % 40 == 0)
             player.hurt(player.damageSources().onFire(), 0.5F);
         if (data.hasDrawback("teleport_sickness") && tick % 5200 < 60) {
-            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 3, 0, true, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, true, false, true));
         }
         if (data.hasDrawback("temperature_sensitivity") && player.level().isRainingAt(player.blockPosition())
                 && tick % 40 == 0)
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false, true));
         if (data.hasDrawback("fragile_bones") && player.isFallFlying())
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 3, 0, true, false, true));
         if (data.hasDrawback("vertigo") && tick % 4200 < 70) {
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 70, 0, true, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 1, true, false, true));
         }
         if (data.hasDrawback("armor_weight") && player.getArmorValue() >= 8)
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 1, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 1, true, false, true));
         if (data.hasDrawback("electrical_sensitivity") && player.isInWater() && tick % 40 == 0)
             player.hurt(player.damageSources().magic(), 1.5F);
         if (data.hasDrawback("fire_vulnerability") && player.isOnFire() && tick % 20 == 0)
@@ -282,7 +282,7 @@ public final class PowerEngine {
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(5.5D), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
             target.hurt(player.damageSources().playerAttack(player), 6.0F);
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2));
             target.setDeltaMovement(target.getDeltaMovement().add(0.0D, 0.45D, 0.0D));
             target.hurtMarked = true;
         }
@@ -299,7 +299,7 @@ public final class PowerEngine {
             if (offset.subtract(direction.scale(forward)).lengthSqr() > 5.0D) continue;
             target.hurt(player.damageSources().playerAttack(player), 5.0F);
             target.knockback(1.7D, -direction.x, -direction.z);
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 1));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 1));
         }
     }
 
@@ -360,7 +360,7 @@ public final class PowerEngine {
     private static void slowNearby(ServerPlayer player, double radius) {
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius), entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2));
         }
     }
 
