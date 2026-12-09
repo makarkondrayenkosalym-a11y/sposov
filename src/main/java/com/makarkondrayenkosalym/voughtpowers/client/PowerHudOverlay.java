@@ -28,7 +28,7 @@ public final class PowerHudOverlay {
 
         graphics.fill(x, y, x + panelWidth, y + 70, 0xA90B141D);
         graphics.fill(x, y, x + panelWidth, y + 2, 0xFF42A9C6);
-        graphics.fill(x, y + 2, x + 1, y + 48, 0xFF42A9C6);
+        graphics.fill(x, y + 2, x + 1, y + 70, 0xFF42A9C6);
 
         String header = panelWidth < 142 ? "VOUGHT" : "VOUGHT  /  SUBJECT";
         graphics.drawString(minecraft.font, Component.literal(header),
