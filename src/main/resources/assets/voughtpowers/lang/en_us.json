@@ -2,5 +2,7 @@
   "key.categories.voughtpowers": "Vought: Superpowers",
   "key.voughtpowers.profile": "Open Vought subject file",
   "key.voughtpowers.activate": "Activate selected power",
-  "key.voughtpowers.next_power": "Select next active power"
+  "key.voughtpowers.next_power": "Select next active power",
+  "key.voughtpowers.activate_slot_one": "Quick ability slot 1 (Z)",
+  "key.voughtpowers.activate_slot_two": "Quick ability slot 2 (X)"
 }
