@@ -54,8 +54,70 @@ public final class PowerCatalog {
                     new PowerEffect("super_strength", "no_trade"),
                     new PowerEffect("stone_skin", "weak_lungs"),
                     new PowerEffect("shockwave", "narcolepsy"),
-                    new PowerEffect("resistance", "no_shield")))
-    );
+                    new PowerEffect("resistance", "no_shield"))),
+            new PowerOffer("kit_thor", "КОМПЛЕКТ: ТОР",
+                    "Повелитель грома: молнии, полёт, ударная волна и стойкость. Сила электричества делает организм нестабильным.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("electric_burst", "water_weakness"),
+                    new PowerEffect("flight", "door_lock"),
+                    new PowerEffect("shockwave", "chronic_hunger"),
+                    new PowerEffect("resistance", "no_trade"))),
+            new PowerOffer("kit_hulk", "КОМПЛЕКТ: ХАЛК",
+                    "Экстремальная физическая мутация: сила, каменная кожа, регенерация и разрушительные удары.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("super_strength", "fragile_bones"),
+                    new PowerEffect("stone_skin", "no_crafting"),
+                    new PowerEffect("shockwave", "narcolepsy"),
+                    new PowerEffect("regeneration", "weak_lungs"))),
+            new PowerOffer("kit_spider", "КОМПЛЕКТ: ПАУК",
+                    "Паучьи рефлексы, сверхпрыжки, рывки и паутинные выстрелы. Координация и равновесие страдают.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("web_shot", "no_bows"),
+                    new PowerEffect("jump_boost", "fall_vulnerability"),
+                    new PowerEffect("speedster", "migraine"),
+                    new PowerEffect("dash", "no_shield"))),
+            new PowerOffer("kit_wolverine", "КОМПЛЕКТ: РОСОМАХА",
+                    "Мутант с ускоренной регенерацией, мощной мускулатурой и повышенной стойкостью.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("regeneration", "chronic_hunger"),
+                    new PowerEffect("super_strength", "fragile_body"),
+                    new PowerEffect("resistance", "no_beds"),
+                    new PowerEffect("speedster", "water_weakness"))),
+            new PowerOffer("kit_strange", "КОМПЛЕКТ: МАГ",
+                    "Пространственная аномалия: телепортация, невидимость, замедление и мягкое падение.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("teleport", "teleport_sickness"),
+                    new PowerEffect("invisibility", "blindness_spasms"),
+                    new PowerEffect("slow_fall", "short_sight"),
+                    new PowerEffect("ice_burst", "no_crafting"))),
+            new PowerOffer("kit_iron_man", "КОМПЛЕКТ: ЖЕЛЕЗНЫЙ ЧЕЛОВЕК",
+                    "Высокотехнологичный боевой профиль: полёт, энергетические выстрелы и усиленная защита.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("flight", "door_lock"),
+                    new PowerEffect("laser_eyes", "no_trade"),
+                    new PowerEffect("resistance", "weak_lungs"),
+                    new PowerEffect("electric_burst", "no_shield"))),
+            new PowerOffer("kit_storm", "КОМПЛЕКТ: ШТОРМ",
+                    "Контроль стихий: молнии, ледяные импульсы, полёт и управление падением.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("electric_burst", "water_weakness"),
+                    new PowerEffect("ice_burst", "chronic_hunger"),
+                    new PowerEffect("flight", "no_beds"),
+                    new PowerEffect("slow_fall", "migraine"))),
+            new PowerOffer("kit_black_noir", "КОМПЛЕКТ: ЧЁРНЫЙ НУАР",
+                    "Скрытность, скорость и восстановление. Экспериментальная нервная система даёт тяжёлые сбои.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("invisibility", "blindness_spasms"),
+                    new PowerEffect("dash", "fragile_bones"),
+                    new PowerEffect("regeneration", "sunlight_sickness"),
+                    new PowerEffect("speedster", "no_bows"))),
+            new PowerOffer("kit_maeve", "КОМПЛЕКТ: КОРОЛЕВА МЭЙВ",
+                    "Боевая сверхчеловеческая сила, прочность, прыжки и стойкость.",
+                    PowerRarity.LEGENDARY, true, List.of(
+                    new PowerEffect("super_strength", "no_trade"),
+                    new PowerEffect("stone_skin", "no_beds"),
+                    new PowerEffect("jump_boost", "fragile_bones"),
+                    new PowerEffect("resistance", "slow_mining")))    );
 
     private PowerCatalog() {}
 
