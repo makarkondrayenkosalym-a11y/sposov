@@ -33,8 +33,9 @@ public final class PowerChoiceScreen extends Screen {
     protected void init() {
         openedAt = System.currentTimeMillis();
         int count = Math.max(1, offers.size());
-        int usableWidth = Math.max(count * 72 + (count - 1) * CARD_GAP, width - 48);
-        cardWidth = Math.min(224, Math.max(72, (usableWidth - (count - 1) * CARD_GAP) / count));
+        int usableWidth = Math.max(120, width - 32);
+        cardWidth = Math.min(224, Math.max(40,
+                (usableWidth - (count - 1) * CARD_GAP) / count));
         int totalWidth = count * cardWidth + (count - 1) * CARD_GAP;
         left = Math.max(8, (width - totalWidth) / 2);
 
@@ -46,7 +47,7 @@ public final class PowerChoiceScreen extends Screen {
         for (int i = 0; i < offers.size(); i++) {
             final int index = i;
             int x = left + i * (cardWidth + CARD_GAP);
-            addRenderableWidget(Button.builder(Component.literal("ВЫБРАТЬ СЫВОРОТКУ"), button -> {
+            addRenderableWidget(Button.builder(Component.literal("ВЫБРАТЬ"), button -> {
                 ModNetwork.requestChoice(index);
                 minecraft.setScreen(null);
             }).bounds(x + 7, panelTop + cardHeight + 10, cardWidth - 14, 20).build());
