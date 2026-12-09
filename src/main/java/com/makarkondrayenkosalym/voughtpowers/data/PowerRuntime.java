@@ -34,8 +34,16 @@ public final class PowerRuntime {
 
             data.setPendingOffers(offers);
             data.setTimerTicks(0);
+            data.setChoiceTimerTicks(10 * 20);
             ModNetwork.sync(player, data.serializeNBT());
             ModNetwork.openChoice(player, data.pendingOffers());
+        });
+    }
+
+    public static void chooseRandom(ServerPlayer player) {
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            List<PowerOffer> offers = data.pendingOffers();
+            if (!offers.isEmpty()) choose(player, player.getRandom().nextInt(offers.size()));
         });
     }
 
