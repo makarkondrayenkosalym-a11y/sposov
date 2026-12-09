@@ -157,9 +157,18 @@ public final class PowerEvents {
         if (entity.level().getGameTime() <= until) {
             entity.setDeltaMovement(Vec3.ZERO);
             entity.hurtMarked = true;
-            if (entity instanceof Mob mob) mob.getNavigation().stop();
+            if (entity instanceof Mob mob) {
+                mob.setNoAi(true);
+                mob.getNavigation().stop();
+            }
         } else {
             entity.getPersistentData().remove("VoughtTimeStopUntil");
+            if (entity instanceof Mob mob
+                    && entity.getPersistentData().getBoolean("VoughtTimeStopNoAIStored")) {
+                mob.setNoAi(entity.getPersistentData().getBoolean("VoughtTimeStopOriginalNoAI"));
+                entity.getPersistentData().remove("VoughtTimeStopOriginalNoAI");
+                entity.getPersistentData().remove("VoughtTimeStopNoAIStored");
+            }
         }
     }
 
