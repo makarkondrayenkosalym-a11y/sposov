@@ -17,6 +17,12 @@ public final class PowerCommands {
         event.getDispatcher().register(Commands.literal("powers")
                 .then(Commands.literal("interval")
                         .requires(source -> source.hasPermission(2))
+                        .executes(context -> {
+                            context.getSource().sendSuccess(() -> Component.literal(
+                                    "§b[VOUGHT] Текущий интервал: " + VoughtConfig.INTERVAL_SECONDS.get()
+                                            + " сек. Используй /powers interval <10-3600> для изменения."), false);
+                            return 1;
+                        })
                         .then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(10, 3600))
                                 .executes(context -> {
                                     int seconds = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "seconds");
@@ -24,7 +30,7 @@ public final class PowerCommands {
                                     for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
                                         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(PowerData::resetTimer);
                                     }
-                                    context.getSource().sendSuccess(() -> Component.literal("§b[VOUGHT] Интервал выбора: " + seconds + " сек."), true);
+                                    context.getSource().sendSuccess(() -> Component.literal("§b[VOUGHT] Интервал выбора установлен: " + seconds + " сек. Таймеры игроков обновлены."), true);
                                     return 1;
                                 })))
                 .then(Commands.literal("open")
@@ -58,7 +64,7 @@ public final class PowerCommands {
                 }))
                 .then(Commands.literal("help").executes(context -> {
                     context.getSource().sendSuccess(() -> Component.literal(
-                            "§b/powers open §7— открыть выбор; §b/powers list §7— профиль; §b/powers clear §7— сбросить; §b/powers interval <10-3600> §7— интервал (OP)."), false);
+                            "§b/powers open §7— открыть выбор; §b/powers list §7— профиль; §b/powers clear §7— сбросить; §b/powers interval §7— текущий интервал; §b/powers interval <10-3600> §7— изменить интервал (OP)."), false);
                     return 1;
                 })));
     }
