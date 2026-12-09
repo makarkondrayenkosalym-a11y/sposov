@@ -17,12 +17,17 @@ public final class PowerRuntime {
         return PENDING.containsKey(player.getUUID());
     }
 
+    public static void resendPending(ServerPlayer player) {
+        List<PowerOffer> offers = PENDING.get(player.getUUID());
+        if (offers != null && !offers.isEmpty()) ModNetwork.openChoice(player, offers);
+    }
+
     public static void openChoice(ServerPlayer player) {
         player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
             List<PowerOffer> offers = PowerCatalog.generate(player.getRandom(), data);
             if (offers.isEmpty()) return;
             PENDING.put(player.getUUID(), offers);
-            data.setTimerTicks(-1);
+            data.setTimerTicks(0);
             ModNetwork.sync(player, data.serializeNBT());
             ModNetwork.openChoice(player, offers);
         });
