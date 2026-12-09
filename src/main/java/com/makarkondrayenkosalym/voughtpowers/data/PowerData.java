@@ -12,11 +12,14 @@ public final class PowerData {
     private int timerTicks = 40 * 20;
     private long worldTicks;
     private int choicesMade;
+    private int activeAbilityIndex;
 
     public List<PowerSelection> selections() { return List.copyOf(selections); }
     public int timerTicks() { return timerTicks; }
     public long worldTicks() { return worldTicks; }
     public int choicesMade() { return choicesMade; }
+    public int activeAbilityIndex() { return activeAbilityIndex; }
+    public void setActiveAbilityIndex(int index) { activeAbilityIndex = Math.max(0, index); }
 
     public void tick() {
         worldTicks++;
@@ -29,6 +32,7 @@ public final class PowerData {
     public void add(PowerSelection selection) {
         selections.add(selection);
         choicesMade++;
+        activeAbilityIndex = 0;
         while (selections.size() > VoughtConfig.MAX_SELECTIONS.get()) selections.remove(0);
     }
 
@@ -36,6 +40,7 @@ public final class PowerData {
         selections.clear();
         choicesMade = 0;
         worldTicks = 0;
+        activeAbilityIndex = 0;
         resetTimer();
     }
 
@@ -59,6 +64,7 @@ public final class PowerData {
         tag.putInt("TimerTicks", timerTicks);
         tag.putLong("WorldTicks", worldTicks);
         tag.putInt("ChoicesMade", choicesMade);
+        tag.putInt("ActiveAbilityIndex", activeAbilityIndex);
         return tag;
     }
 
@@ -70,5 +76,6 @@ public final class PowerData {
         timerTicks = tag.contains("TimerTicks") ? tag.getInt("TimerTicks") : VoughtConfig.INTERVAL_SECONDS.get() * 20;
         worldTicks = tag.getLong("WorldTicks");
         choicesMade = tag.getInt("ChoicesMade");
+        activeAbilityIndex = Math.max(0, tag.getInt("ActiveAbilityIndex"));
     }
 }
