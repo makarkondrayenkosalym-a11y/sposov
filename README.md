@@ -1,6 +1,6 @@
 # Vought Powers
 
-A Minecraft Forge 1.20.1 superpower roguelike mod themed around the Vought/Compound V concept.
+A multiplayer superpower roguelike mod for **Minecraft Forge 1.20.1**, built around the fictional Vought / Compound V laboratory theme.
 
 ## Target environment
 
@@ -9,39 +9,44 @@ A Minecraft Forge 1.20.1 superpower roguelike mod themed around the Vought/Compo
 - Java **17**
 - Mod ID: `voughtpowers`
 
-## Current playable foundation
+## Current implemented foundation
 
-- Personal power timer and random choice for each player.
-- Normally two cards; configured rare events can show three.
-- Rare Vought-style hero packages, each with a separate drawback attached to every included power.
-- Latest 15 chosen cards are retained. The oldest card and all of its effects are removed when a 16th is chosen.
-- Server-authoritative ability activation and side-effect checks for multiplayer.
-- Saved player profiles using Forge capabilities.
-- Vought-inspired serum selection screen and subject profile.
+- Independent personal serum timer and draft for every player.
+- Normally two options; rare drafts can show three.
+- Rare hero packages. Every power inside a package has its own drawback.
+- Latest **15 chosen cards** are retained. The oldest card and every ability and side effect it owns are removed when a 16th card is accepted.
+- Server-authoritative ability activation, cooldowns and side-effect checks.
+- Per-player Forge capability data, including pending choice drafts, saved in player data.
+- Vought-style serum selection screen, vanilla item sprites, animated scan accents, responsive cards, profile screen and HUD.
+- Server commands for interval changes and operator-only forced test rolls.
+- GitHub Actions catalogue consistency check and Forge JAR build.
 
-The starter catalog is currently an initial set of implemented powers, not the promised final 500+ library. The project is structured for expansion.
+The current starter catalogue contains **36 implemented standalone abilities and 14 rare hero packages**. This is a working starter set, not the final 500+ ability target. Ability definitions and runtime handlers are separated so the catalogue can be expanded without replacing the multiplayer core.
 
 ## Controls
 
-- **V** — open your subject profile.
+- **V** — open your Vought subject profile.
 - **G** — cycle through unlocked active abilities.
 - **R** — activate the currently selected active ability.
 
+Controls can be rebound in Minecraft's Controls menu.
+
 ## Commands
 
-- `/powers open` — open a selection immediately.
-- `/powers list` — list your retained selection cards.
-- `/powers clear` — clear your profile.
-- `/powers interval <seconds>` — set the server selection interval (operator only; 10–3600).
+- `/powers list` — list your retained selection cards and archetype.
+- `/powers clear` — clear your own profile.
+- `/powers interval <seconds>` — change the server interval (operator only; 10–3600).
+- `/powers open` — force a test draft (operator only; an existing pending draft is re-opened, never replaced).
+- `/powers help` — list commands.
 
 Default interval: **40 seconds**.
 
 ## Install / multiplayer
 
-The JAR must be installed in the `mods` folder on the client and on the server. Everyone connecting to the server needs the same Forge version and mod JAR. Player powers, timers, selection validation and effects are handled server-side.
+Install the same mod JAR on the client and on the dedicated server. Everyone connecting must use the same Minecraft 1.20.1, Forge 47.2.x and mod JAR version. Player profiles, timers, pending drafts, ability activation and side effects are handled server-side.
 
 ## Build
 
-Every push to `main` starts the GitHub Actions workflow **Build Forge Mod**. After a successful run, download the artifact named `voughtpowers-forge-1.20.1` from the workflow run.
+Every push to `main` starts GitHub Actions. The workflow first runs a static catalogue consistency check, then builds the Forge mod. After a successful run, download the artifact named `voughtpowers-forge-1.20.1`.
 
-See [docs/BUILD_AND_PLAY.md](docs/BUILD_AND_PLAY.md) for more details.
+See [docs/BUILD_AND_PLAY.md](docs/BUILD_AND_PLAY.md) for details.
