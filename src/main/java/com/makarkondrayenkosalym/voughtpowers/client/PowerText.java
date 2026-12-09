@@ -33,7 +33,10 @@ public final class PowerText {
             Map.entry("shadow_step", "Теневой шаг"), Map.entry("blood_surge", "Кровавый прилив"),
             Map.entry("berserker", "Режим берсерка"), Map.entry("glacier_armor", "Ледяная броня"),
             Map.entry("predator_sense", "Чутьё хищника"), Map.entry("storm_call", "Призыв бури"),
-            Map.entry("kinetic_aegis", "Кинетический панцирь"), Map.entry("super_punch", "Метеорный удар")
+            Map.entry("kinetic_aegis", "Кинетический панцирь"), Map.entry("super_punch", "Метеорный удар"),
+            Map.entry("energy_bolt", "Энергетический разряд"), Map.entry("titan_leap", "Прыжок титана"),
+            Map.entry("nova_burst", "Сверхновая"), Map.entry("time_stop", "Остановка времени"),
+            Map.entry("colossus", "Колосс"), Map.entry("phoenix_core", "Ядро феникса")
     );
 
     private static final Map<String, String> DRAWBACKS = Map.ofEntries(
@@ -83,7 +86,10 @@ public final class PowerText {
             Map.entry("shadow_step", "Теневой шаг"), Map.entry("blood_surge", "Кровавый прилив"),
             Map.entry("berserker", "Берсерк"), Map.entry("storm_call", "Буря"),
             Map.entry("glacier_armor", "Ледяная броня"), Map.entry("predator_sense", "Чутьё"),
-            Map.entry("kinetic_aegis", "Панцирь"), Map.entry("super_punch", "Метеорный удар")
+            Map.entry("kinetic_aegis", "Панцирь"), Map.entry("super_punch", "Метеорный удар"),
+            Map.entry("energy_bolt", "Разряд"), Map.entry("titan_leap", "Прыжок титана"),
+            Map.entry("nova_burst", "Сверхновая"), Map.entry("time_stop", "Стоп времени"),
+            Map.entry("colossus", "Колосс"), Map.entry("phoenix_core", "Феникс")
     );
 
     private static final Map<String, String> SHORT_DRAWBACKS = Map.ofEntries(
