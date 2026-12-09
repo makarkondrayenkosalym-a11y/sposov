@@ -109,6 +109,7 @@ public final class PowerData {
     }
 
     public boolean hasDrawback(String id) {
+        if (!VoughtConfig.DEBUFFS_ENABLED.get()) return false;
         return selections.stream().flatMap(s -> s.effects().stream())
                 .anyMatch(effect -> effect.drawbackId().equals(id));
     }
@@ -133,7 +134,8 @@ public final class PowerData {
         tag.putLong("WorldTicks", worldTicks);
         tag.putInt("ChoicesMade", choicesMade);
         tag.putInt("ActiveAbilityIndex", activeAbilityIndex);
-        tag.putInt("DataVersion", 3);
+        tag.putBoolean("DebuffsEnabled", VoughtConfig.DEBUFFS_ENABLED.get());
+        tag.putInt("DataVersion", 4);
         return tag;
     }
 
