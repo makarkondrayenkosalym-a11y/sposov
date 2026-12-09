@@ -42,6 +42,8 @@ public final class ModNetwork {
                 .encoder(ChoosePacket::encode).decoder(ChoosePacket::new).consumerMainThread(ChoosePacket::handle).add();
         CHANNEL.messageBuilder(ActivatePacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ActivatePacket::encode).decoder(ActivatePacket::new).consumerMainThread(ActivatePacket::handle).add();
+        CHANNEL.messageBuilder(CyclePacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(CyclePacket::encode).decoder(CyclePacket::new).consumerMainThread(CyclePacket::handle).add();
     }
 
     public static void sync(ServerPlayer player, CompoundTag data) {
@@ -58,6 +60,10 @@ public final class ModNetwork {
 
     public static void activateCurrent() {
         CHANNEL.sendToServer(new ActivatePacket());
+    }
+
+    public static void cyclePower() {
+        CHANNEL.sendToServer(new CyclePacket());
     }
 
     private static final class SyncPacket {
@@ -109,6 +115,20 @@ public final class ModNetwork {
             context.get().enqueueWork(() -> {
                 ServerPlayer player = context.get().getSender();
                 if (player != null) PowerRuntime.choose(player, index);
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+
+    private static final class CyclePacket {
+        private CyclePacket() {}
+        private CyclePacket(net.minecraft.network.FriendlyByteBuf buf) {}
+        private void encode(net.minecraft.network.FriendlyByteBuf buf) {}
+        private void handle(Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayer player = context.get().getSender();
+                if (player != null) PowerEngine.cycleActive(player);
             });
             context.get().setPacketHandled(true);
         }
