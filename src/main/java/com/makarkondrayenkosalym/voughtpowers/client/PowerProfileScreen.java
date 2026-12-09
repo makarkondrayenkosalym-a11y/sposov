@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 /** Compact medical-record view of the player's latest 15 serum selections. */
 public final class PowerProfileScreen extends Screen {
-    private static final int CARD_HEIGHT = 62;
+    private static final int CARD_HEIGHT = 82;
     private int scrollOffset;
 
     public PowerProfileScreen() {
@@ -65,7 +65,7 @@ public final class PowerProfileScreen extends Screen {
                     width / 2 - 180, summaryY, 0xFFB9DCE7);
             graphics.drawCenteredString(font, Component.literal("СИЛ: " + effectCount),
                     width / 2, summaryY, 0xFFB9DCE7);
-            graphics.drawCenteredString(font, Component.literal("ДЕБАФОВ: " + drawbackCount),
+            graphics.drawCenteredString(font, Component.literal("ДЕБАФФОВ: " + drawbackCount),
                     width / 2 + 180, summaryY, 0xFFE7B7A5);
         }
         graphics.drawCenteredString(font, Component.literal("СЛЕДУЮЩАЯ СЫВОРОТКА: " + timerText),
@@ -109,23 +109,15 @@ public final class PowerProfileScreen extends Screen {
                             + (selection.bundle() ? "  •  КОМПЛЕКТ" : "")),
                     textX, y + 17, selection.rarity().color(), false);
 
-            String abilities = selection.effects().stream().map(PowerEffect::abilityId)
-                    .map(PowerText::shortAbility).limit(2)
-                    .reduce((a, b) -> a + ", " + b).orElse("—");
-            String drawbacks = selection.effects().stream().map(PowerEffect::drawbackId)
-                    .map(PowerText::shortDrawback).limit(2)
-                    .reduce((a, b) -> a + ", " + b).orElse("—");
-            if (selection.effects().size() > 2) {
-                abilities += " +" + (selection.effects().size() - 2);
-                drawbacks += " +" + (selection.effects().size() - 2);
+            int effectY = y + 31;
+            for (PowerEffect effect : selection.effects()) {
+                String effectLine = PowerText.shortAbility(effect.abilityId())
+                        + " → " + PowerText.drawback(effect.drawbackId());
+                graphics.drawString(font,
+                        Component.literal(font.plainSubstrByWidth(effectLine, textWidth)),
+                        textX, effectY, 0xFFE7B7A5, false);
+                effectY += 10;
             }
-
-            graphics.drawString(font,
-                    Component.literal(font.plainSubstrByWidth("СИЛЫ: " + abilities, textWidth)),
-                    textX, y + 31, 0xFFB9DCE7, false);
-            graphics.drawString(font,
-                    Component.literal(font.plainSubstrByWidth("ДЕБАФЫ: " + drawbacks, textWidth)),
-                    textX, y + 44, 0xFFE7B7A5, false);
         }
 
         int maxOffset = Math.max(0, powers.size() - visibleCards);
