@@ -123,6 +123,13 @@ public final class PowerEngine {
         }
         if (data.hasAbility("slow_fall"))
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 3, 0, true, false, true));
+        // A short, sparse cloud trail makes the 30x sprint readable without flooding particles.
+        if (data.hasAbility("speedster") && data.worldTicks() % 4L == 0L
+                && player.getDeltaMovement().horizontalDistanceSqr() > 0.025D) {
+            emitBurst(player, ParticleTypes.CLOUD, 7, 0.22D, 0.012D);
+            emitBurst(player, dust(0.35F, 0.82F, 1.0F, 0.85F), 3, 0.18D, 0.01D);
+        }
+
         // One small aura pulse every 12 ticks, with only one visual chosen per player.
         if (data.worldTicks() % 12L == 0L) {
             if (data.hasAbility("kinetic_aegis"))
