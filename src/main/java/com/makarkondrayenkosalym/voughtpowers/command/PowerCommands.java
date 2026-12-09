@@ -7,6 +7,7 @@ import com.makarkondrayenkosalym.voughtpowers.data.PowerArchetype;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerRuntime;
+import com.makarkondrayenkosalym.voughtpowers.engine.PowerEngine;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -20,6 +21,7 @@ public final class PowerCommands {
         event.getDispatcher().register(Commands.literal("powers")
                 .then(intervalCommand("interval"))
                 .then(intervalCommand("timer"))
+                .then(hasteIntervalCommand())
                 .then(Commands.literal("open")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> {
@@ -53,9 +55,38 @@ public final class PowerCommands {
                     context.getSource().sendSuccess(() -> Component.literal(
                             "§b/powers open §7— открыть выбор; §b/powers list §7— профиль; §b/powers clear §7— сбросить; "
                                     + "§b/powers interval §7или §b/powers timer §7— показать интервал; "
-                                    + "§b/powers interval <10-3600> §7— изменить интервал в секундах (OP)."), false);
+                                    + "§b/powers interval <10-3600> §7— изменить интервал выбора в секундах (OP); "
+                                    + "§b/powers hasteinterval <5-200> §7— частота обновления Спешки в тиках (OP)."), false);
                     return 1;
                 })));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> hasteIntervalCommand() {
+        return Commands.literal("hasteinterval")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> {
+                    int ticks = VoughtConfig.HASTE_REFRESH_TICKS.get();
+                    String seconds = String.format(java.util.Locale.ROOT, "%.2f", ticks / 20.0D);
+                    context.getSource().sendSuccess(() -> Component.literal(
+                            "§b[VOUGHT] Спешка обновляется каждые " + ticks + " тиков (" + seconds
+                                    + " сек.). Изменить: /powers hasteinterval <5-200>."), false);
+                    return 1;
+                })
+                .then(Commands.argument("ticks", IntegerArgumentType.integer(5, 200))
+                        .executes(context -> {
+                            int ticks = IntegerArgumentType.getInteger(context, "ticks");
+                            VoughtConfig.HASTE_REFRESH_TICKS.set(ticks);
+                            VoughtConfig.HASTE_REFRESH_TICKS.save();
+                            for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
+                                player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data ->
+                                        PowerEngine.refreshHasteNow(player, data));
+                            }
+                            String seconds = String.format(java.util.Locale.ROOT, "%.2f", ticks / 20.0D);
+                            context.getSource().sendSuccess(() -> Component.literal(
+                                    "§b[VOUGHT] Частота обновления Спешки: " + ticks + " тиков ("
+                                            + seconds + " сек.). Настройка применена."), true);
+                            return 1;
+                        }));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> intervalCommand(String name) {
