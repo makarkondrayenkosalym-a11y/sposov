@@ -43,7 +43,7 @@ public final class PowerChoiceScreen extends Screen {
         int totalWidth = count * cardWidth + (count - 1) * CARD_GAP;
         left = Math.max(8, (width - totalWidth) / 2);
 
-        cardHeight = Math.min(170, Math.max(126, height - 82));
+        cardHeight = Math.min(220, Math.max(126, height - 82));
         int fullPanelHeight = cardHeight + 70;
         panelTop = Math.max(14, (height - fullPanelHeight) / 2 + 34);
         panelTop = Math.min(panelTop, Math.max(14, height - cardHeight - 38));
@@ -143,22 +143,38 @@ public final class PowerChoiceScreen extends Screen {
 
             int dividerY = y + 83;
             graphics.fill(x + 7, dividerY, x + cardWidth - 7, dividerY + 1, 0xFF435463);
-            String effectHeader = offer.bundle() ? "СИЛЫ  /  ПОБОЧНЫЕ ЭФФЕКТЫ" : "СИЛА  /  ПОБОЧНЫЙ ЭФФЕКТ";
+            String effectHeader = offer.bundle() ? "СИЛЫ  /  ДЕБАФФЫ" : "СИЛА  /  ДЕБАФФ";
             graphics.drawString(font,
                     Component.literal(font.plainSubstrByWidth(effectHeader, Math.max(20, cardWidth - 14))),
                     x + 7, y + 87, 0xFF9FC7D4, false);
 
             int effectY = y + 100;
-            int maxEffectLines = Math.max(1, (cardHeight - 105) / 8);
-            int shown = Math.min(offer.effects().size(), maxEffectLines);
+            boolean detailedDebuffs = cardHeight >= 190;
+            int rowHeight = detailedDebuffs ? 20 : 13;
+            int maxEffectRows = Math.max(1, (cardHeight - 108) / rowHeight);
+            int shown = Math.min(offer.effects().size(), maxEffectRows);
             for (int effectIndex = 0; effectIndex < shown; effectIndex++) {
                 PowerEffect effect = offer.effects().get(effectIndex);
-                String line = PowerText.shortAbility(effect.abilityId()) + "  •  − "
-                        + PowerText.shortDrawback(effect.drawbackId());
-                graphics.drawString(font,
-                        Component.literal(font.plainSubstrByWidth(line, Math.max(44, cardWidth - 14))),
-                        x + 7, effectY, 0xFFE9D7B5, false);
-                effectY += 8;
+                if (detailedDebuffs) {
+                    graphics.drawString(font,
+                            Component.literal(PowerText.shortAbility(effect.abilityId())),
+                            x + 7, effectY, 0xFFE9D7B5, false);
+                    List<net.minecraft.network.chat.Component> debuffLines = font.split(
+                            Component.literal("ДЕБАФФ: " + PowerText.drawback(effect.drawbackId())),
+                            Math.max(40, cardWidth - 14));
+                    int lineCount = Math.min(2, debuffLines.size());
+                    for (int lineIndex = 0; lineIndex < lineCount; lineIndex++) {
+                        graphics.drawString(font, debuffLines.get(lineIndex),
+                                x + 7, effectY + 8 + lineIndex * 8, 0xFFE7B7A5, false);
+                    }
+                } else {
+                    String line = PowerText.shortAbility(effect.abilityId()) + " → "
+                            + PowerText.drawback(effect.drawbackId());
+                    graphics.drawString(font,
+                            Component.literal(font.plainSubstrByWidth(line, Math.max(40, cardWidth - 14))),
+                            x + 7, effectY, 0xFFE7B7A5, false);
+                }
+                effectY += rowHeight;
             }
 
             int hiddenEffects = offer.effects().size() - shown;
