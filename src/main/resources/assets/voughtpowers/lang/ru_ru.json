@@ -2,5 +2,7 @@
   "key.categories.voughtpowers": "Воут: суперспособности",
   "key.voughtpowers.profile": "Открыть досье Воут",
   "key.voughtpowers.next_power": "Выбрать следующую активную способность",
-  "key.voughtpowers.activate": "Применить активную способность"
+  "key.voughtpowers.activate": "Применить выбранную способность",
+  "key.voughtpowers.activate_slot_one": "Быстрая способность 1 (Z)",
+  "key.voughtpowers.activate_slot_two": "Быстрая способность 2 (X)"
 }
