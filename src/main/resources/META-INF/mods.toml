@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="voughtpowers"
+version="${file.jarVersion}"
+displayName="Vought Powers"
+authors="Vought Powers contributors"
+description='''
+A superpower roguelike for Minecraft Forge 1.20.1.
+Choose experimental Compound V abilities, accept serious side effects,
+and build a unique super-powered profile with up to 15 selections.
+'''
+
+[[dependencies.voughtpowers]]
+modId="forge"
+mandatory=true
+versionRange="[47.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.voughtpowers]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
