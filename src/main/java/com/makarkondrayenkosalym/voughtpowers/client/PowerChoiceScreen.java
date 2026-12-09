@@ -159,7 +159,7 @@ public final class PowerChoiceScreen extends Screen {
                     graphics.drawString(font,
                             Component.literal(PowerText.shortAbility(effect.abilityId())),
                             x + 7, effectY, 0xFFE9D7B5, false);
-                    List<net.minecraft.network.chat.Component> debuffLines = font.split(
+                    var debuffLines = font.split(
                             Component.literal("ДЕБАФФ: " + PowerText.drawback(effect.drawbackId())),
                             Math.max(40, cardWidth - 14));
                     int lineCount = Math.min(2, debuffLines.size());
