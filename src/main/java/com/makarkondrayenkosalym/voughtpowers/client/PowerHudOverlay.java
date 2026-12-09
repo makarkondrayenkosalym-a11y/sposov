@@ -20,24 +20,31 @@ public final class PowerHudOverlay {
         if (minecraft.player == null || minecraft.screen != null) return;
 
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
-        int x = screenWidth - 164;
+        int panelWidth = Math.max(96, Math.min(156, screenWidth - 12));
+        int x = Math.max(6, screenWidth - panelWidth - 6);
         int y = 8;
+        int textWidth = Math.max(72, panelWidth - 16);
         var graphics = event.getGuiGraphics();
 
-        graphics.fill(x, y, x + 156, y + 48, 0xA90B141D);
-        graphics.fill(x, y, x + 156, y + 2, 0xFF42A9C6);
+        graphics.fill(x, y, x + panelWidth, y + 48, 0xA90B141D);
+        graphics.fill(x, y, x + panelWidth, y + 2, 0xFF42A9C6);
         graphics.fill(x, y + 2, x + 1, y + 48, 0xFF42A9C6);
-        graphics.drawString(minecraft.font, Component.literal("VOUGHT  /  SUBJECT"), x + 8, y + 7, 0xFFB8E9F4, false);
+
+        String header = panelWidth < 142 ? "VOUGHT" : "VOUGHT  /  SUBJECT";
+        graphics.drawString(minecraft.font, Component.literal(header),
+                x + 8, y + 7, 0xFFB8E9F4, false);
 
         int seconds = Math.max(0, ClientPowerState.timerTicks() / 20);
-        String timer = seconds == 0 ? "СЫВОРОТКА ГОТОВА"
+        String timer = seconds == 0 ? "ГОТОВО"
                 : String.format(java.util.Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
-        graphics.drawString(minecraft.font, Component.literal("Следующий выбор: " + timer),
+        String timerLabel = panelWidth < 142 ? "Сыворотка: " + timer : "Следующий выбор: " + timer;
+        graphics.drawString(minecraft.font,
+                Component.literal(minecraft.font.plainSubstrByWidth(timerLabel, textWidth)),
                 x + 8, y + 20, seconds == 0 ? 0xFFFFC46B : 0xFFE5EDF2, false);
 
         String ability = ClientPowerState.activeAbilityName();
         graphics.drawString(minecraft.font,
-                Component.literal("Сила: " + minecraft.font.plainSubstrByWidth(ability, 132)),
+                Component.literal(minecraft.font.plainSubstrByWidth("Сила: " + ability, textWidth)),
                 x + 8, y + 33, 0xFF9BD3E2, false);
     }
 }
