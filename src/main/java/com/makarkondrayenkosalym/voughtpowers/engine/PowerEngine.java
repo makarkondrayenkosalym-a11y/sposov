@@ -556,12 +556,9 @@ public final class PowerEngine {
 
         float damage = 14.0F;
         double knockback = 1.75D;
-        // Synergy: speed + strength turn the punch into a kinetic impact.
-        if (data.hasAbility("super_strength")) damage *= 2.0F;
-        if (data.hasAbility("speedster")) {
-            damage *= 1.5F;
-            knockback += 1.1D;
-        }
+        // Damage multipliers are applied by the shared combat event; velocity is handled here.
+        if (data.hasAbility("speedster")) knockback += 1.1D;
+        if (data.hasAbility("super_strength")) knockback += 0.55D;
         target.hurt(player.damageSources().playerAttack(player), damage);
         target.setDeltaMovement(target.getDeltaMovement()
                 .add(direction.scale(knockback)).add(0.0D, 0.55D, 0.0D));
@@ -634,6 +631,14 @@ public final class PowerEngine {
                 player.getBoundingBox().inflate(radius),
                 entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
             target.getPersistentData().putLong("VoughtTimeStopUntil", until);
+            if (target instanceof net.minecraft.world.entity.Mob mob) {
+                CompoundTag data = target.getPersistentData();
+                if (!data.getBoolean("VoughtTimeStopNoAIStored")) {
+                    data.putBoolean("VoughtTimeStopOriginalNoAI", mob.isNoAi());
+                    data.putBoolean("VoughtTimeStopNoAIStored", true);
+                }
+                mob.setNoAi(true);
+            }
             target.setDeltaMovement(Vec3.ZERO);
             target.hurtMarked = true;
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 8));
