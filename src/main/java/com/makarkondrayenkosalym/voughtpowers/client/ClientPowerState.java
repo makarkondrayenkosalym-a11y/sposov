@@ -59,6 +59,18 @@ public final class ClientPowerState {
         return synced.getInt("ActiveAbilityIndex");
     }
 
+    public static synchronized String quickAbilityName(int slot) {
+        Set<String> active = new LinkedHashSet<>();
+        for (PowerSelection selection : selections()) {
+            for (PowerEffect effect : selection.effects()) {
+                if (ACTIVE_IDS.contains(effect.abilityId())) active.add(effect.abilityId());
+            }
+        }
+        List<String> ids = List.copyOf(active);
+        if (slot < 0 || slot > 1 || ids.size() <= slot) return "—";
+        return PowerText.shortAbility(ids.get(slot));
+    }
+
     public static synchronized String activeAbilityName() {
         Set<String> active = new LinkedHashSet<>();
         for (PowerSelection selection : selections()) {
