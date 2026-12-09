@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class PowerProfileScreen extends Screen {
+    private int scrollOffset;
+
     public PowerProfileScreen() {
         super(Component.literal("VOUGHT SUBJECT PROFILE"));
     }
@@ -42,8 +44,10 @@ public final class PowerProfileScreen extends Screen {
         int maxRows = Math.max(1, (height - listTop - 65) / rowHeight);
 
         for (int i = 0; i < powers.size(); i++) {
-            int column = i / maxRows;
-            int row = i % maxRows;
+            int visibleIndex = i - scrollOffset;
+            if (visibleIndex < 0 || visibleIndex >= columns * maxRows) continue;
+            int column = visibleIndex / maxRows;
+            int row = visibleIndex % maxRows;
             int x = left + 10 + column * (cardWidth + gap);
             int y = listTop + row * rowHeight;
             if (x + cardWidth > left + panelWidth - 8) continue;
@@ -68,11 +72,29 @@ public final class PowerProfileScreen extends Screen {
                     x + 8, y + 43, 0xFFE7B7A5, false);
         }
 
+        int maxOffset = Math.max(0, powers.size() - columns * maxRows);
+        if (maxOffset > 0) graphics.drawCenteredString(font,
+                Component.literal("ПРОКРУТКА: " + (scrollOffset + 1) + "–" + Math.min(powers.size(), scrollOffset + columns * maxRows)
+                        + " ИЗ " + powers.size() + "  •  КОЛЕСО МЫШИ"),
+                width / 2, height - 48, 0xFF91A9B8);
+
         if (powers.isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("СЫВОРОТКА ЕЩЁ НЕ ВЫБРАНА"), width / 2, height / 2, 0xFF94A8B5);
             graphics.drawCenteredString(font, Component.literal("Следующий выбор появится автоматически."), width / 2, height / 2 + 14, 0xFF718592);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        int panelWidth = Math.min(width - 24, 620);
+        int columns = panelWidth < 430 ? 1 : 2;
+        int rowHeight = 58;
+        int listTop = 24 + 70;
+        int maxRows = Math.max(1, (height - listTop - 65) / rowHeight);
+        int maxOffset = Math.max(0, ClientPowerState.selections().size() - columns * maxRows);
+        scrollOffset = (int) Math.max(0, Math.min(maxOffset, scrollOffset - Math.signum(delta) * 2));
+        return true;
     }
 
     private static String pretty(String id) {
