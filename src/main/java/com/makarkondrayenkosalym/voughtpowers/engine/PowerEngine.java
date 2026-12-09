@@ -73,6 +73,17 @@ public final class PowerEngine {
             player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 3, 1, true, false, true));
         if (data.hasAbility("slow_fall"))
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 3, 0, true, false, true));
+        // One small aura pulse every 12 ticks, with only one visual chosen per player.
+        if (data.worldTicks() % 12L == 0L) {
+            if (data.hasAbility("speedster")) emitBurst(player, ParticleTypes.CLOUD, 3, 0.28D, 0.015D);
+            else if (data.hasAbility("super_strength")) emitBurst(player, ParticleTypes.CRIT, 3, 0.32D, 0.025D);
+            else if (data.hasAbility("regeneration")) emitBurst(player, ParticleTypes.HEART, 2, 0.24D, 0.01D);
+            else if (data.hasAbility("glacier_armor")) emitBurst(player, ParticleTypes.SNOWFLAKE, 3, 0.30D, 0.01D);
+            else if (data.hasAbility("resistance") || data.hasAbility("stone_skin"))
+                emitBurst(player, ParticleTypes.END_ROD, 2, 0.30D, 0.005D);
+            else if (data.hasAbility("flight") && player.getAbilities().flying)
+                emitBurst(player, ParticleTypes.CLOUD, 2, 0.25D, -0.01D);
+        }
     }
 
     private static void applyDrawbacks(ServerPlayer player, PowerData data) {
@@ -196,7 +207,8 @@ public final class PowerEngine {
         int cooldown = 100;
         switch (id) {
             case "laser_eyes" -> {
-                emitLine(player, ParticleTypes.END_ROD, 22.0D, 20);
+                emitLine(player, ParticleTypes.END_ROD, 22.0D, 14);
+                emitBurst(player, dust(1.0F, 0.18F, 0.12F, 1.15F), 10, 0.16D, 0.01D);
                 playPowerSound(player, SoundEvents.BLAZE_SHOOT, 0.9F, 0.72F);
                 coneAttack(player, 22.0D, 7.0F, true, false);
                 cooldown = 120;
@@ -204,61 +216,71 @@ public final class PowerEngine {
             case "dash" -> {
                 player.setDeltaMovement(player.getLookAngle().scale(1.85D).add(0.0D, 0.18D, 0.0D));
                 player.hurtMarked = true;
-                emitBurst(player, ParticleTypes.CLOUD, 14, 0.35D, 0.08D);
+                emitBurst(player, ParticleTypes.CLOUD, 12, 0.35D, 0.08D);
+                emitBurst(player, ParticleTypes.END_ROD, 7, 0.28D, 0.035D);
                 playPowerSound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 1.35F);
                 cooldown = 70;
             }
             case "shockwave" -> {
                 radialAttack(player, 6.0D, 5.0F, 1.35D, false);
-                emitBurst(player, ParticleTypes.POOF, 30, 1.1D, 0.12D);
+                emitBurst(player, ParticleTypes.POOF, 22, 1.0D, 0.12D);
+                emitBurst(player, dust(0.18F, 0.78F, 1.0F, 1.35F), 14, 1.0D, 0.035D);
                 playPowerSound(player, SoundEvents.WARDEN_SONIC_BOOM, 0.8F, 1.15F);
                 cooldown = 160;
             }
             case "teleport" -> {
                 teleportForward(player, 9.0D);
-                emitBurst(player, ParticleTypes.PORTAL, 30, 0.45D, 0.15D);
+                emitBurst(player, ParticleTypes.PORTAL, 20, 0.42D, 0.15D);
+                emitBurst(player, ParticleTypes.END_ROD, 8, 0.32D, 0.06D);
                 playPowerSound(player, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.0F);
                 cooldown = 180;
             }
             case "fire_breath" -> {
-                emitLine(player, ParticleTypes.FLAME, 8.0D, 14);
+                emitLine(player, ParticleTypes.FLAME, 8.0D, 10);
+                emitBurst(player, ParticleTypes.SMOKE, 8, 0.42D, 0.025D);
                 playPowerSound(player, SoundEvents.BLAZE_SHOOT, 0.8F, 0.9F);
                 coneAttack(player, 8.0D, 5.0F, true, true);
                 cooldown = 100;
             }
             case "electric_burst" -> {
                 radialAttack(player, 5.5D, 4.0F, 0.6D, true);
-                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 28, 1.0D, 0.12D);
+                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 20, 0.95D, 0.12D);
+                emitBurst(player, dust(0.25F, 0.72F, 1.0F, 1.2F), 10, 0.9D, 0.025D);
                 playPowerSound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8F, 1.1F);
                 cooldown = 140;
             }
             case "ice_burst" -> {
                 slowNearby(player, 7.0D);
-                emitBurst(player, ParticleTypes.SNOWFLAKE, 32, 1.0D, 0.04D);
+                emitBurst(player, ParticleTypes.SNOWFLAKE, 22, 0.9D, 0.04D);
+                emitBurst(player, dust(0.42F, 0.88F, 1.0F, 1.0F), 9, 0.8D, 0.012D);
                 playPowerSound(player, SoundEvents.GLASS_BREAK, 0.55F, 1.4F);
                 cooldown = 120;
             }
             case "invisibility" -> {
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 140, 0, false, true, true));
-                emitBurst(player, ParticleTypes.REVERSE_PORTAL, 24, 0.5D, 0.08D);
+                emitBurst(player, ParticleTypes.REVERSE_PORTAL, 16, 0.48D, 0.08D);
+                emitBurst(player, dust(0.28F, 0.12F, 0.62F, 1.0F), 8, 0.4D, 0.015D);
                 playPowerSound(player, SoundEvents.ENDERMAN_TELEPORT, 0.45F, 1.5F);
                 cooldown = 240;
             }
             case "heal_pulse" -> {
                 player.heal(7.0F);
-                emitBurst(player, ParticleTypes.HEART, 8, 0.55D, 0.04D);
+                emitBurst(player, ParticleTypes.HEART, 7, 0.48D, 0.04D);
+                emitBurst(player, ParticleTypes.HAPPY_VILLAGER, 6, 0.42D, 0.025D);
                 playPowerSound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.3F);
                 cooldown = 220;
             }
             case "sonic_scream" -> {
-                emitLine(player, ParticleTypes.SONIC_BOOM, 10.0D, 8);
+                emitLine(player, ParticleTypes.SONIC_BOOM, 10.0D, 6);
+                emitBurst(player, ParticleTypes.POOF, 10, 0.55D, 0.035D);
                 playPowerSound(player, SoundEvents.WARDEN_SONIC_BOOM, 0.7F, 1.35F);
                 coneAttack(player, 10.0D, 4.0F, false, false);
                 slowNearby(player, 5.0D);
                 cooldown = 150;
             }
             case "web_shot" -> {
-                emitLine(player, ParticleTypes.CLOUD, 16.0D, 18);
+                emitLine(player, ParticleTypes.CLOUD, 16.0D, 10);
+                emitBurst(player, ParticleTypes.SNOWFLAKE, 8, 0.28D, 0.01D);
                 playPowerSound(player, SoundEvents.SHULKER_SHOOT, 0.7F, 1.2F);
                 coneAttack(player, 16.0D, 1.0F, false, false);
                 slowNearby(player, 4.0D);
@@ -266,13 +288,15 @@ public final class PowerEngine {
             }
             case "telekinesis" -> {
                 telekinesisPulse(player);
-                emitLine(player, ParticleTypes.END_ROD, 10.0D, 14);
+                emitLine(player, ParticleTypes.END_ROD, 10.0D, 9);
+                emitBurst(player, ParticleTypes.REVERSE_PORTAL, 9, 0.55D, 0.025D);
                 playPowerSound(player, SoundEvents.EVOKER_CAST_SPELL, 0.8F, 1.45F);
                 cooldown = 150;
             }
             case "gravity_well" -> {
                 gravityWell(player);
-                emitBurst(player, ParticleTypes.REVERSE_PORTAL, 36, 1.2D, 0.04D);
+                emitBurst(player, ParticleTypes.REVERSE_PORTAL, 22, 1.0D, 0.04D);
+                emitBurst(player, dust(0.35F, 0.12F, 0.72F, 1.3F), 12, 0.9D, 0.02D);
                 playPowerSound(player, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 0.8F, 0.65F);
                 cooldown = 220;
             }
@@ -284,13 +308,15 @@ public final class PowerEngine {
             case "phase_shift" -> {
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100, 0, false, true, true));
                 player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 2, false, true, true));
-                emitBurst(player, ParticleTypes.PORTAL, 32, 0.7D, 0.1D);
+                emitBurst(player, ParticleTypes.PORTAL, 20, 0.65D, 0.1D);
+                emitBurst(player, dust(0.2F, 0.75F, 1.0F, 1.15F), 10, 0.55D, 0.02D);
                 playPowerSound(player, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 0.8F);
                 cooldown = 300;
             }
             case "poison_cloud" -> {
                 poisonCloud(player);
-                emitBurst(player, ParticleTypes.WITCH, 34, 1.25D, 0.04D);
+                emitBurst(player, ParticleTypes.WITCH, 20, 1.0D, 0.04D);
+                emitBurst(player, dust(0.32F, 0.82F, 0.22F, 1.2F), 10, 0.9D, 0.012D);
                 playPowerSound(player, SoundEvents.WITCH_THROW, 0.75F, 0.8F);
                 cooldown = 200;
             }
@@ -303,27 +329,31 @@ public final class PowerEngine {
             }
             case "sonic_boom" -> {
                 sonicBoom(player);
-                emitLine(player, ParticleTypes.SONIC_BOOM, 16.0D, 12);
+                emitLine(player, ParticleTypes.SONIC_BOOM, 16.0D, 8);
+                emitBurst(player, ParticleTypes.POOF, 12, 0.65D, 0.035D);
                 playPowerSound(player, SoundEvents.WARDEN_SONIC_BOOM, 0.85F, 0.8F);
                 cooldown = 160;
             }
             case "magnetic_pulse" -> {
                 magneticPulse(player);
-                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 24, 1.1D, 0.08D);
+                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 17, 0.95D, 0.08D);
+                emitBurst(player, ParticleTypes.END_ROD, 8, 0.8D, 0.025D);
                 playPowerSound(player, SoundEvents.IRON_GOLEM_ATTACK, 0.45F, 1.7F);
                 cooldown = 190;
             }
             case "shadow_step" -> {
                 teleportForward(player, 5.5D);
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 35, 0, true, false, true));
-                emitBurst(player, ParticleTypes.PORTAL, 22, 0.4D, 0.11D);
+                emitBurst(player, ParticleTypes.PORTAL, 14, 0.38D, 0.11D);
+                emitBurst(player, ParticleTypes.SMOKE, 7, 0.3D, 0.02D);
                 playPowerSound(player, SoundEvents.ENDERMAN_TELEPORT, 0.65F, 1.25F);
                 cooldown = 120;
             }
             case "blood_surge" -> {
                 radialAttack(player, 4.5D, 3.0F, 0.35D, false);
                 player.heal(5.0F);
-                emitBurst(player, ParticleTypes.DAMAGE_INDICATOR, 16, 0.65D, 0.05D);
+                emitBurst(player, ParticleTypes.DAMAGE_INDICATOR, 11, 0.55D, 0.05D);
+                emitBurst(player, dust(0.9F, 0.08F, 0.12F, 1.0F), 8, 0.45D, 0.015D);
                 playPowerSound(player, SoundEvents.PLAYER_HURT, 0.45F, 0.65F);
                 cooldown = 260;
             }
@@ -331,13 +361,15 @@ public final class PowerEngine {
                 player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 120, 2));
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 1));
                 player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 120, 0));
-                emitBurst(player, ParticleTypes.FLAME, 18, 0.55D, 0.06D);
+                emitBurst(player, ParticleTypes.FLAME, 13, 0.5D, 0.06D);
+                emitBurst(player, ParticleTypes.ANGRY_VILLAGER, 7, 0.38D, 0.025D);
                 playPowerSound(player, SoundEvents.RAVAGER_ROAR, 0.7F, 1.1F);
                 cooldown = 360;
             }
             case "storm_call" -> {
                 stormCall(player);
-                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 26, 1.0D, 0.09D);
+                emitBurst(player, ParticleTypes.ELECTRIC_SPARK, 18, 0.9D, 0.09D);
+                emitBurst(player, dust(0.2F, 0.68F, 1.0F, 1.25F), 10, 0.8D, 0.025D);
                 playPowerSound(player, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.85F, 0.85F);
                 cooldown = 260;
             }
@@ -345,6 +377,11 @@ public final class PowerEngine {
         cooldowns.putInt(id, cooldown);
         player.getPersistentData().put(COOLDOWNS, cooldowns);
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§b[VOUGHT] §fСпособность активирована."));
+    }
+
+    private static ParticleOptions dust(float red, float green, float blue, float scale) {
+        return new net.minecraft.core.particles.DustParticleOptions(
+                new org.joml.Vector3f(red, green, blue), scale);
     }
 
     private static void playPowerSound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
