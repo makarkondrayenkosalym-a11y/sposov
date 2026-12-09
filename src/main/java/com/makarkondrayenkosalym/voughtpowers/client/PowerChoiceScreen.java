@@ -51,7 +51,7 @@ public final class PowerChoiceScreen extends Screen {
         for (int i = 0; i < offers.size(); i++) {
             final int index = i;
             int x = left + i * (cardWidth + CARD_GAP);
-            Button choiceButton = Button.builder(Component.literal("ВЫБРАТЬ"), button -> {
+            Button choiceButton = Button.builder(Component.literal(cardWidth < 84 ? "OK" : "ВЫБРАТЬ"), button -> {
                 if (selectionSubmitted) return;
                 selectionSubmitted = true;
                 for (Button pendingButton : choiceButtons) {
@@ -88,7 +88,8 @@ public final class PowerChoiceScreen extends Screen {
         graphics.fill(panelLeft, panelTop - 31, panelLeft + 2, panelBottom, 0xFF263D4C);
         graphics.fill(panelLeft + panelWidth - 2, panelTop - 31, panelLeft + panelWidth, panelBottom, 0xFF263D4C);
 
-        graphics.drawCenteredString(font, Component.literal("VOUGHT INTERNATIONAL  /  COMPOUND V"),
+        String brandHeader = width < 360 ? "VOUGHT  /  COMPOUND V" : "VOUGHT INTERNATIONAL  /  COMPOUND V";
+        graphics.drawCenteredString(font, Component.literal(brandHeader),
                 width / 2, panelTop - 25, 0xFFB8E9F4);
         graphics.drawCenteredString(font, Component.literal(selectionSubmitted
                         ? "ПОДТВЕРЖДЕНИЕ СЫВОРОТКИ" : "ВЫБЕРИ СВОЮ СЫВОРОТКУ"),
@@ -118,7 +119,7 @@ public final class PowerChoiceScreen extends Screen {
             graphics.renderItem(PowerIcons.forOffer(offer), x + cardWidth / 2 - 8, y + 20);
 
             int titleY = y + 40;
-            var titleLines = font.split(Component.literal(offer.title()), Math.max(48, cardWidth - 16));
+            var titleLines = font.split(Component.literal(offer.title()), Math.max(20, cardWidth - 16));
             int titleLineCount = 0;
             for (var line : titleLines) {
                 if (titleLineCount >= 2) break;
@@ -140,7 +141,7 @@ public final class PowerChoiceScreen extends Screen {
             graphics.fill(x + 7, dividerY, x + cardWidth - 7, dividerY + 1, 0xFF435463);
             String effectHeader = offer.bundle() ? "СИЛЫ  /  ПОБОЧНЫЕ ЭФФЕКТЫ" : "СИЛА  /  ПОБОЧНЫЙ ЭФФЕКТ";
             graphics.drawString(font,
-                    Component.literal(font.plainSubstrByWidth(effectHeader, Math.max(44, cardWidth - 14))),
+                    Component.literal(font.plainSubstrByWidth(effectHeader, Math.max(20, cardWidth - 14))),
                     x + 7, y + 87, 0xFF9FC7D4, false);
 
             int effectY = y + 100;
