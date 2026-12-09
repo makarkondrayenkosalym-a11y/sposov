@@ -14,10 +14,12 @@ import net.minecraft.nbt.Tag;
 public final class PowerData {
     private static final int MAX_PENDING_OFFERS = 3;
     private static final int MAX_TIMER_TICKS = 20 * 60 * 60;
+    private static final int CHOICE_WINDOW_TICKS = 10 * 20;
 
     private final List<PowerSelection> selections = new ArrayList<>();
     private final List<PowerOffer> pendingOffers = new ArrayList<>();
     private int timerTicks = VoughtConfig.INTERVAL_SECONDS.get() * 20;
+    private int choiceTimerTicks;
     private long worldTicks;
     private int choicesMade;
     private int activeAbilityIndex;
@@ -25,6 +27,7 @@ public final class PowerData {
     public List<PowerSelection> selections() { return List.copyOf(selections); }
     public List<PowerOffer> pendingOffers() { return List.copyOf(pendingOffers); }
     public int timerTicks() { return timerTicks; }
+    public int choiceTimerTicks() { return choiceTimerTicks; }
     public long worldTicks() { return worldTicks; }
     public int choicesMade() { return choicesMade; }
     public int activeAbilityIndex() { return activeAbilityIndex; }
@@ -35,7 +38,11 @@ public final class PowerData {
 
     public void tick() {
         if (worldTicks < Long.MAX_VALUE) worldTicks++;
-        if (timerTicks > 0) timerTicks--;
+        if (!pendingOffers.isEmpty()) {
+            if (choiceTimerTicks > 0) choiceTimerTicks--;
+        } else if (timerTicks > 0) {
+            timerTicks--;
+        }
     }
 
     public void setTimerTicks(int ticks) {
@@ -46,6 +53,10 @@ public final class PowerData {
         timerTicks = Math.max(1, VoughtConfig.INTERVAL_SECONDS.get()) * 20;
     }
 
+    public void setChoiceTimerTicks(int ticks) {
+        choiceTimerTicks = Math.max(0, Math.min(CHOICE_WINDOW_TICKS, ticks));
+    }
+
     public void setPendingOffers(List<PowerOffer> offers) {
         pendingOffers.clear();
         if (offers == null) return;
@@ -53,9 +64,13 @@ public final class PowerData {
             if (offer == null || pendingOffers.size() >= MAX_PENDING_OFFERS) break;
             pendingOffers.add(offer);
         }
+        choiceTimerTicks = pendingOffers.isEmpty() ? 0 : CHOICE_WINDOW_TICKS;
     }
 
-    public void clearPendingOffers() { pendingOffers.clear(); }
+    public void clearPendingOffers() {
+        pendingOffers.clear();
+        choiceTimerTicks = 0;
+    }
 
     public void add(PowerSelection selection) {
         if (selection == null) return;
@@ -99,10 +114,11 @@ public final class PowerData {
         tag.put("PendingOffers", pendingList);
 
         tag.putInt("TimerTicks", timerTicks);
+        tag.putInt("ChoiceTimerTicks", choiceTimerTicks);
         tag.putLong("WorldTicks", worldTicks);
         tag.putInt("ChoicesMade", choicesMade);
         tag.putInt("ActiveAbilityIndex", activeAbilityIndex);
-        tag.putInt("DataVersion", 2);
+        tag.putInt("DataVersion", 3);
         return tag;
     }
 
@@ -124,6 +140,8 @@ public final class PowerData {
         int defaultTimer = Math.max(1, VoughtConfig.INTERVAL_SECONDS.get()) * 20;
         timerTicks = Math.max(0, Math.min(MAX_TIMER_TICKS,
                 tag.contains("TimerTicks", Tag.TAG_INT) ? tag.getInt("TimerTicks") : defaultTimer));
+        choiceTimerTicks = pendingOffers.isEmpty() ? 0 : Math.max(0, Math.min(CHOICE_WINDOW_TICKS,
+                tag.contains("ChoiceTimerTicks", Tag.TAG_INT) ? tag.getInt("ChoiceTimerTicks") : CHOICE_WINDOW_TICKS));
         worldTicks = Math.max(0L, tag.getLong("WorldTicks"));
         choicesMade = Math.max(0, tag.getInt("ChoicesMade"));
         activeAbilityIndex = Math.max(0, tag.getInt("ActiveAbilityIndex"));
