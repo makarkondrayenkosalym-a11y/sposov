@@ -30,7 +30,7 @@ public final class PowerEngine {
         applyFlight(player, data);
         applyPassives(player, data);
         applyDrawbacks(player, data);
-        tickCooldowns(player);
+        tickCooldowns(player, data);
     }
 
     private static void applyFlight(ServerPlayer player, PowerData data) {
@@ -125,14 +125,22 @@ public final class PowerEngine {
             player.hurt(player.damageSources().onFire(), 1.0F);
     }
 
-    private static void tickCooldowns(ServerPlayer player) {
+    private static void tickCooldowns(ServerPlayer player, PowerData data) {
         CompoundTag cooldowns = player.getPersistentData().getCompound(COOLDOWNS);
         for (String id : List.copyOf(cooldowns.getAllKeys())) {
+            if (!data.hasAbility(id)) {
+                cooldowns.remove(id);
+                continue;
+            }
             int value = cooldowns.getInt(id);
             if (value <= 1) cooldowns.remove(id);
             else cooldowns.putInt(id, value - 1);
         }
         player.getPersistentData().put(COOLDOWNS, cooldowns);
+    }
+
+    public static void clearCooldowns(ServerPlayer player) {
+        player.getPersistentData().remove(COOLDOWNS);
     }
 
     private static final Set<String> ACTIVE_ABILITIES = Set.of("laser_eyes", "dash", "shockwave", "teleport",
