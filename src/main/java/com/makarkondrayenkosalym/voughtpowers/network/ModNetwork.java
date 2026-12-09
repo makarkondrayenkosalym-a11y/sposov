@@ -21,7 +21,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(VoughtPowersMod.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -44,6 +44,9 @@ public final class ModNetwork {
                 .encoder(ActivatePacket::encode).decoder(ActivatePacket::new).consumerMainThread(ActivatePacket::handle).add();
         CHANNEL.messageBuilder(CyclePacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(CyclePacket::encode).decoder(CyclePacket::new).consumerMainThread(CyclePacket::handle).add();
+        CHANNEL.messageBuilder(ActivateSlotPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ActivateSlotPacket::encode).decoder(ActivateSlotPacket::new)
+                .consumerMainThread(ActivateSlotPacket::handle).add();
     }
 
     public static void sync(ServerPlayer player, CompoundTag data) {
@@ -64,6 +67,10 @@ public final class ModNetwork {
 
     public static void cyclePower() {
         CHANNEL.sendToServer(new CyclePacket());
+    }
+
+    public static void activateSlot(int slot) {
+        CHANNEL.sendToServer(new ActivateSlotPacket(Math.max(0, Math.min(1, slot))));
     }
 
     private static final class SyncPacket {
@@ -129,6 +136,22 @@ public final class ModNetwork {
             context.get().enqueueWork(() -> {
                 ServerPlayer player = context.get().getSender();
                 if (player != null) PowerEngine.cycleActive(player);
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    private static final class ActivateSlotPacket {
+        private final int slot;
+        private ActivateSlotPacket(int slot) { this.slot = slot; }
+        private ActivateSlotPacket(net.minecraft.network.FriendlyByteBuf buf) {
+            this.slot = Math.max(0, Math.min(1, buf.readVarInt()));
+        }
+        private void encode(net.minecraft.network.FriendlyByteBuf buf) { buf.writeVarInt(slot); }
+        private void handle(Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayer player = context.get().getSender();
+                if (player != null) PowerEngine.activateSlot(player, slot);
             });
             context.get().setPacketHandled(true);
         }
