@@ -34,6 +34,11 @@ public final class ClientPowerState {
         return !synced.getList("PendingOffers", Tag.TAG_COMPOUND).isEmpty();
     }
 
+    public static synchronized int maxSelections() {
+        return synced.contains("MaxSelections", Tag.TAG_INT)
+                ? synced.getInt("MaxSelections") : 15;
+    }
+
     public static synchronized int timerTicks() {
         return synced.getInt("TimerTicks");
     }
