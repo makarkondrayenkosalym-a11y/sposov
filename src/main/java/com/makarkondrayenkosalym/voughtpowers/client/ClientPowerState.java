@@ -1,14 +1,19 @@
 package com.makarkondrayenkosalym.voughtpowers.client;
 
+import com.makarkondrayenkosalym.voughtpowers.data.PowerEffect;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerSelection;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
 public final class ClientPowerState {
     private static CompoundTag synced = new CompoundTag();
+    private static final Set<String> ACTIVE_IDS = Set.of("laser_eyes", "dash", "shockwave", "teleport",
+            "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot");
 
     private ClientPowerState() {}
 
@@ -25,5 +30,21 @@ public final class ClientPowerState {
 
     public static synchronized int timerTicks() {
         return synced.getInt("TimerTicks");
+    }
+
+    public static synchronized int activeAbilityIndex() {
+        return synced.getInt("ActiveAbilityIndex");
+    }
+
+    public static synchronized String activeAbilityName() {
+        Set<String> active = new LinkedHashSet<>();
+        for (PowerSelection selection : selections()) {
+            for (PowerEffect effect : selection.effects()) {
+                if (ACTIVE_IDS.contains(effect.abilityId())) active.add(effect.abilityId());
+            }
+        }
+        if (active.isEmpty()) return "Нет активной силы";
+        List<String> ids = List.copyOf(active);
+        return PowerText.ability(ids.get(Math.floorMod(activeAbilityIndex(), ids.size())));
     }
 }
