@@ -80,7 +80,9 @@ public final class PowerEngine {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 3, 0, true, false, true));
         // One small aura pulse every 12 ticks, with only one visual chosen per player.
         if (data.worldTicks() % 12L == 0L) {
-            if (data.hasAbility("speedster")) emitBurst(player, ParticleTypes.CLOUD, 3, 0.28D, 0.015D);
+            if (data.hasAbility("kinetic_aegis"))
+                emitBurst(player, dust(0.18F, 0.78F, 1.0F, 1.15F), 5, 0.42D, 0.018D);
+            else if (data.hasAbility("speedster")) emitBurst(player, ParticleTypes.CLOUD, 3, 0.28D, 0.015D);
             else if (data.hasAbility("super_strength")) emitBurst(player, ParticleTypes.CRIT, 3, 0.32D, 0.025D);
             else if (data.hasAbility("regeneration")) emitBurst(player, ParticleTypes.HEART, 2, 0.24D, 0.01D);
             else if (data.hasAbility("glacier_armor")) emitBurst(player, ParticleTypes.SNOWFLAKE, 3, 0.30D, 0.01D);
@@ -174,7 +176,7 @@ public final class PowerEngine {
     private static final Set<String> ACTIVE_ABILITIES = Set.of("laser_eyes", "dash", "shockwave", "teleport",
             "fire_breath", "electric_burst", "ice_burst", "invisibility", "heal_pulse", "sonic_scream", "web_shot",
             "telekinesis", "gravity_well", "thunder_strike", "phase_shift", "poison_cloud", "earth_spikes",
-            "sonic_boom", "magnetic_pulse", "shadow_step", "blood_surge", "berserker", "storm_call");
+            "sonic_boom", "magnetic_pulse", "shadow_step", "blood_surge", "berserker", "storm_call", "super_punch");
 
     private static List<String> activeAbilities(PowerData data) {
         List<String> result = new ArrayList<>();
@@ -213,6 +215,19 @@ public final class PowerEngine {
         });
     }
 
+    /** Activate one of the two quick-access ability slots (Z or X). */
+    public static void activateSlot(ServerPlayer player, int slot) {
+        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(data -> {
+            List<String> active = activeAbilities(data);
+            if (slot < 0 || slot > 1 || active.size() <= slot) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§7В быстром слоте " + (slot == 0 ? "Z" : "X") + " пока нет активной способности."));
+                return;
+            }
+            activate(player, data, active.get(slot));
+        });
+    }
+
     private static void activate(ServerPlayer player, PowerData data, String id) {
         CompoundTag cooldowns = player.getPersistentData().getCompound(COOLDOWNS);
         if (cooldowns.getInt(id) > 0) {
@@ -229,6 +244,14 @@ public final class PowerEngine {
                 playPowerSound(player, SoundEvents.BLAZE_SHOOT, 0.9F, 0.72F);
                 coneAttack(player, 22.0D, 7.0F, true, false);
                 cooldown = 120;
+            }
+            case "super_punch" -> {
+                superPunch(player);
+                emitLine(player, dust(0.28F, 0.86F, 1.0F, 1.25F), 8.0D, 10);
+                emitBurst(player, ParticleTypes.CRIT, 18, 0.55D, 0.10D);
+                emitBurst(player, ParticleTypes.POOF, 12, 0.45D, 0.075D);
+                playPowerSound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.72F);
+                cooldown = 180;
             }
             case "dash" -> {
                 player.setDeltaMovement(player.getLookAngle().scale(1.85D).add(0.0D, 0.18D, 0.0D));
@@ -422,6 +445,43 @@ public final class PowerEngine {
             Vec3 point = origin.add(direction.scale(range * i / steps));
             serverLevel.sendParticles(particle, point.x, point.y, point.z,
                     2, 0.07D, 0.07D, 0.07D, 0.01D);
+        }
+    }
+
+    private static void superPunch(ServerPlayer player) {
+        Vec3 direction = player.getLookAngle().normalize();
+        Vec3 origin = player.getEyePosition();
+        LivingEntity target = null;
+        double nearestForward = Double.MAX_VALUE;
+
+        for (LivingEntity candidate : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(9.0D),
+                entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player))) {
+            Vec3 offset = candidate.getBoundingBox().getCenter().subtract(origin);
+            double forward = offset.dot(direction);
+            if (forward < 0.0D || forward > 9.0D || forward >= nearestForward) continue;
+            if (offset.subtract(direction.scale(forward)).lengthSqr() > 5.0D) continue;
+            nearestForward = forward;
+            target = candidate;
+        }
+
+        if (target == null) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§7Метеорный удар: перед тобой нет цели."));
+            return;
+        }
+
+        target.hurt(player.damageSources().playerAttack(player), 14.0F);
+        target.setDeltaMovement(target.getDeltaMovement()
+                .add(direction.scale(1.75D)).add(0.0D, 0.45D, 0.0D));
+        target.hurtMarked = true;
+        if (player.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.CRIT,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.55D, target.getZ(),
+                    20, 0.48D, 0.50D, 0.48D, 0.12D);
+            serverLevel.sendParticles(ParticleTypes.POOF,
+                    target.getX(), target.getY() + 0.2D, target.getZ(),
+                    10, 0.35D, 0.25D, 0.35D, 0.07D);
         }
     }
 
