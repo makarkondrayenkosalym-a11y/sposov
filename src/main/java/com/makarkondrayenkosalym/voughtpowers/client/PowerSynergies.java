@@ -24,6 +24,10 @@ public final class PowerSynergies {
             result.add("ВОЗДУШНЫЙ ОХОТНИК: лазеры бьют дальше и мощнее.");
         if (ids.contains("electric_burst") && ids.contains("storm_call"))
             result.add("ГРОЗОВОЙ РЕЗОНАНС: призыв бури поражает до 7 целей.");
+        if (ids.contains("electric_burst") && ids.contains("energy_bolt"))
+            result.add("ГРОЗОВАЯ ЛАДОНЬ: энергетический разряд наносит больше урона.");
+        if (ids.contains("super_strength") && ids.contains("colossus"))
+            result.add("ТИТАНИЧЕСКАЯ СИЛА: прыжок и ударная волна становятся мощнее.");
         if (ids.contains("regeneration") && ids.contains("kinetic_aegis"))
             result.add("ЖИВОЙ ЩИТ: панцирь восстанавливает здоровье при попадании.");
         if (ids.contains("phoenix_core") && ids.contains("fire_breath"))
