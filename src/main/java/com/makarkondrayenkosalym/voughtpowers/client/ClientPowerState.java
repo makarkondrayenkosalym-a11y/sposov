@@ -38,6 +38,10 @@ public final class ClientPowerState {
         return synced.getInt("TimerTicks");
     }
 
+    public static synchronized int choiceTimerTicks() {
+        return synced.getInt("ChoiceTimerTicks");
+    }
+
     public static synchronized int activeAbilityIndex() {
         return synced.getInt("ActiveAbilityIndex");
     }
