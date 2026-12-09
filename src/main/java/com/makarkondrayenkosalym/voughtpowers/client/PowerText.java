@@ -51,7 +51,7 @@ public final class PowerText {
             Map.entry("no_beds", "Нельзя спать в кроватях"),
             Map.entry("teleport_sickness", "Приступ: тошнота и замедление"),
             Map.entry("temperature_sensitivity", "Под дождём передвижение замедляется"),
-            Map.entry("slow_mining", "Добыча блоков на 55% медленнее"),
+            Map.entry("slow_mining", "Добыча блоков на 20% медленнее"),
             Map.entry("migraine", "Приступ мигрени: тошнота и слабость"),
             Map.entry("short_sight", "Периодически темнеет экран"),
             Map.entry("no_bows", "Нельзя использовать луки и арбалеты"),
