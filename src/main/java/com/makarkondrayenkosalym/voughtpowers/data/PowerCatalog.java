@@ -73,7 +73,8 @@ public final class PowerCatalog {
             PowerOffer chosen = null;
             if (kitAllowed && result.stream().noneMatch(PowerOffer::bundle)) {
                 List<PowerOffer> availableKits = KITS.stream()
-                        .filter(o -> !data.hasSelection(o.id()) && !used.contains(o.id())).toList();
+                        .filter(o -> !data.hasSelection(o.id()) && !used.contains(o.id())
+                                && o.effects().stream().noneMatch(effect -> data.hasAbility(effect.abilityId()))).toList();
                 if (!availableKits.isEmpty()) {
                     chosen = availableKits.get(random.nextInt(availableKits.size()));
                     kitAllowed = false;
