@@ -1,10 +1,13 @@
 package com.makarkondrayenkosalym.voughtpowers.command;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.makarkondrayenkosalym.voughtpowers.config.VoughtConfig;
+import com.makarkondrayenkosalym.voughtpowers.data.PowerArchetype;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerCapabilities;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerData;
-import com.makarkondrayenkosalym.voughtpowers.data.PowerArchetype;
 import com.makarkondrayenkosalym.voughtpowers.data.PowerRuntime;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,32 +18,15 @@ public final class PowerCommands {
     @SubscribeEvent
     public void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("powers")
-                .then(Commands.literal("interval")
-                        .requires(source -> source.hasPermission(2))
-                        .executes(context -> {
-                            context.getSource().sendSuccess(() -> Component.literal(
-                                    "§b[VOUGHT] Текущий интервал: " + VoughtConfig.INTERVAL_SECONDS.get()
-                                            + " сек. Используй /powers interval <10-3600> для изменения."), false);
-                            return 1;
-                        })
-                        .then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(10, 3600))
-                                .executes(context -> {
-                                    int seconds = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "seconds");
-                                    VoughtConfig.INTERVAL_SECONDS.set(seconds);
-                                    VoughtConfig.INTERVAL_SECONDS.save();
-                                    for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
-                                        player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(PowerData::resetTimer);
-                                    }
-                                    context.getSource().sendSuccess(() -> Component.literal("§b[VOUGHT] Интервал выбора установлен: " + seconds + " сек. Таймеры игроков обновлены."), true);
-                                    return 1;
-                                })))
+                .then(intervalCommand("interval"))
+                .then(intervalCommand("timer"))
                 .then(Commands.literal("open")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> {
-                    ServerPlayer player = context.getSource().getPlayerOrException();
-                    PowerRuntime.openChoice(player);
-                    return 1;
-                }))
+                            ServerPlayer player = context.getSource().getPlayerOrException();
+                            PowerRuntime.openChoice(player);
+                            return 1;
+                        }))
                 .then(Commands.literal("clear").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     PowerRuntime.clear(player);
@@ -65,8 +51,34 @@ public final class PowerCommands {
                 }))
                 .then(Commands.literal("help").executes(context -> {
                     context.getSource().sendSuccess(() -> Component.literal(
-                            "§b/powers open §7— открыть выбор; §b/powers list §7— профиль; §b/powers clear §7— сбросить; §b/powers interval §7— текущий интервал; §b/powers interval <10-3600> §7— изменить интервал (OP)."), false);
+                            "§b/powers open §7— открыть выбор; §b/powers list §7— профиль; §b/powers clear §7— сбросить; "
+                                    + "§b/powers interval §7или §b/powers timer §7— показать интервал; "
+                                    + "§b/powers interval <10-3600> §7— изменить интервал в секундах (OP)."), false);
                     return 1;
                 })));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> intervalCommand(String name) {
+        return Commands.literal(name)
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> {
+                    context.getSource().sendSuccess(() -> Component.literal(
+                            "§b[VOUGHT] Следующий выбор: каждые " + VoughtConfig.INTERVAL_SECONDS.get()
+                                    + " сек. Изменить: /powers " + name + " <10-3600>."), false);
+                    return 1;
+                })
+                .then(Commands.argument("seconds", IntegerArgumentType.integer(10, 3600))
+                        .executes(context -> {
+                            int seconds = IntegerArgumentType.getInteger(context, "seconds");
+                            VoughtConfig.INTERVAL_SECONDS.set(seconds);
+                            VoughtConfig.INTERVAL_SECONDS.save();
+                            for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
+                                player.getCapability(PowerCapabilities.PLAYER_POWER).ifPresent(PowerData::resetTimer);
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal(
+                                    "§b[VOUGHT] Интервал выбора установлен: " + seconds
+                                            + " сек. Таймеры игроков обновлены."), true);
+                            return 1;
+                        }));
     }
 }
