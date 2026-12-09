@@ -324,7 +324,7 @@ public final class PowerEngine {
             }
             case "titan_leap" -> {
                 Vec3 direction = player.getLookAngle().normalize();
-                double leapPower = data.hasAbility("super_strength") ? 2.9D : 2.45D;
+                double leapPower = data.hasAbility("super_strength") || data.hasAbility("colossus") ? 2.9D : 2.45D;
                 player.setDeltaMovement(direction.x * 1.2D, leapPower, direction.z * 1.2D);
                 player.hurtMarked = true;
                 emitBurst(player, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),
@@ -361,8 +361,8 @@ public final class PowerEngine {
                 cooldown = 70;
             }
             case "shockwave" -> {
-                radialAttack(player, data.hasAbility("super_strength") ? 14.0D : 11.0D,
-                        data.hasAbility("super_strength") ? 18.0F : 12.0F, 2.45D, false);
+                radialAttack(player, data.hasAbility("super_strength") || data.hasAbility("colossus") ? 14.0D : 11.0D,
+                        data.hasAbility("super_strength") || data.hasAbility("colossus") ? 18.0F : 12.0F, 2.45D, false);
                 emitBurst(player, ParticleTypes.POOF, 38, 1.4D, 0.16D);
                 emitNovaRing(player, dust(0.18F, 0.78F, 1.0F, 1.35F), 5.0D, 20);
                 emitNovaRing(player, ParticleTypes.END_ROD, 9.0D, 28);
